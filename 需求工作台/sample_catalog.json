@@ -1,0 +1,3803 @@
+{
+  "fittings": {
+    "title": "四种孔型的装配板",
+    "summary": "从左往右看贯穿螺栓、沉头螺钉、内六角螺钉和长圆孔。点一块压板就能单独拆开。",
+    "requirements": [],
+    "assumptions": [],
+    "questions": [],
+    "clarifications": [],
+    "parameters": [
+      {
+        "id": "pitch_x",
+        "label": "连接中心距",
+        "value": 46,
+        "unit": "mm",
+        "area": "整体尺寸",
+        "origin": "suggested",
+        "evidence": "装配演示尺寸",
+        "trial_range": [
+          40,
+          55,
+          1
+        ]
+      },
+      {
+        "id": "base_h",
+        "label": "底板厚度",
+        "value": 18,
+        "unit": "mm",
+        "area": "底板",
+        "origin": "suggested",
+        "evidence": "装配演示尺寸",
+        "trial_range": [
+          12,
+          26,
+          1
+        ]
+      },
+      {
+        "id": "bar_y",
+        "label": "底板宽度",
+        "value": 66,
+        "unit": "mm",
+        "area": "底板",
+        "origin": "suggested",
+        "evidence": "装配演示尺寸",
+        "trial_range": [
+          56,
+          82,
+          1
+        ]
+      },
+      {
+        "id": "clamp_h",
+        "label": "压板厚度",
+        "value": 14,
+        "unit": "mm",
+        "area": "两端压板",
+        "origin": "suggested",
+        "evidence": "装配演示尺寸",
+        "trial_range": [
+          10,
+          18,
+          1
+        ]
+      },
+      {
+        "id": "cover_h",
+        "label": "盖板厚度",
+        "value": 6,
+        "unit": "mm",
+        "area": "薄盖板",
+        "origin": "suggested",
+        "evidence": "装配演示尺寸",
+        "trial_range": [
+          4,
+          10,
+          1
+        ]
+      },
+      {
+        "id": "boss_h",
+        "label": "圆座高度",
+        "value": 16,
+        "unit": "mm",
+        "area": "圆座",
+        "origin": "suggested",
+        "evidence": "装配演示尺寸",
+        "trial_range": [
+          12,
+          24,
+          1
+        ]
+      }
+    ],
+    "features": [
+      {
+        "id": "rail",
+        "label": "圆端底板",
+        "expr": "scad.union_rsolid(scad.make_box_rsolid(3*pitch_x,bar_y,base_h),scad.make_cylinder_rsolid(bar_y/2,base_h,(-1.5*pitch_x,0,0)),scad.make_cylinder_rsolid(bar_y/2,base_h,(1.5*pitch_x,0,0)))"
+      },
+      {
+        "id": "clamp",
+        "label": "圆端压板",
+        "expr": "scad.union_rsolid(scad.make_box_rsolid(32,18,clamp_h),scad.make_cylinder_rsolid(16,clamp_h,(0,-9,0)),scad.make_cylinder_rsolid(16,clamp_h,(0,9,0)))"
+      },
+      {
+        "id": "cover",
+        "label": "薄盖板",
+        "expr": "scad.make_box_rsolid(34,42,cover_h)"
+      },
+      {
+        "id": "boss",
+        "label": "圆形连接座",
+        "expr": "scad.make_cylinder_rsolid(17,boss_h)"
+      }
+    ],
+    "components": [
+      {
+        "id": "mount",
+        "label": "底板",
+        "body": "rail",
+        "parent": "",
+        "position": [
+          "0",
+          "0",
+          "0"
+        ],
+        "contact": [],
+        "axis": "fixed",
+        "travel": "0",
+        "joint": "基准"
+      },
+      {
+        "id": "pad",
+        "label": "左压板",
+        "body": "clamp",
+        "parent": "mount",
+        "position": [
+          "-1.5*pitch_x",
+          "0",
+          "base_h"
+        ],
+        "contact": [
+          "-1.5*pitch_x",
+          "0",
+          "base_h"
+        ],
+        "axis": "fixed",
+        "travel": "0",
+        "joint": "对接 · 通栓 M6"
+      },
+      {
+        "id": "lid",
+        "label": "薄盖板",
+        "body": "cover",
+        "parent": "mount",
+        "position": [
+          "-pitch_x/2",
+          "0",
+          "base_h"
+        ],
+        "contact": [
+          "-pitch_x/2",
+          "0",
+          "base_h"
+        ],
+        "axis": "fixed",
+        "travel": "0",
+        "joint": "对接 · 沉头 M4"
+      },
+      {
+        "id": "round_seat",
+        "label": "圆座",
+        "body": "boss",
+        "parent": "mount",
+        "position": [
+          "pitch_x/2",
+          "0",
+          "base_h"
+        ],
+        "contact": [
+          "pitch_x/2",
+          "0",
+          "base_h"
+        ],
+        "axis": "fixed",
+        "travel": "0",
+        "joint": "对接 · 内六角 M8"
+      },
+      {
+        "id": "slotted_pad",
+        "label": "调位压板",
+        "body": "clamp",
+        "parent": "mount",
+        "position": [
+          "1.5*pitch_x",
+          "0",
+          "base_h"
+        ],
+        "contact": [
+          "1.5*pitch_x",
+          "0",
+          "base_h"
+        ],
+        "axis": "fixed",
+        "travel": "0",
+        "joint": "对接 · 长圆孔 M5"
+      }
+    ],
+    "strategies": [],
+    "probes": [],
+    "updates": [],
+    "checks": [
+      {
+        "metric": "x",
+        "target": "3*pitch_x+bar_y"
+      },
+      {
+        "metric": "y",
+        "target": "bar_y"
+      }
+    ],
+    "interface_policy": {
+      "version": "1.3",
+      "auto": true,
+      "required": [],
+      "selection": {},
+      "explicit_surface": false,
+      "methods": [
+        "hardware",
+        "mate"
+      ]
+    }
+  },
+  "armchair": {
+    "title": "可拆扶手椅",
+    "summary": "点「试装」先拔出定位销，再拆下扶手。想让两边一起变宽，可以直接调扶手面宽度。",
+    "requirements": [],
+    "assumptions": [
+      "暂按普通成人使用场景设计，坐宽 460 mm、坐深 420 mm，未针对特定使用者或桌下净空适配。",
+      "采用一体式椅架，四腿、座板、靠背和扶手插座连成一个实体；左右扶手及两根定位销各自独立。",
+      "靠背采用分段倾斜轮廓，腰部向前突出，上段后倾；坐面前缘采用圆弧过渡。",
+      "扶手采用矩形插舌承托和重力插销限位，销头位于坐面两侧边缘，拆换时先向上拔销。",
+      "插接间隙按刚性零件暂定，实际制造时需结合材料、工艺及磨损要求调整。",
+      "本轮为可试建的几何定义，尚未进行实体核验、承载分析、防倾覆测试或人体舒适性验证。"
+    ],
+    "questions": [],
+    "clarifications": [],
+    "parameters": [
+      {
+        "id": "seat_height",
+        "label": "座高",
+        "value": 450,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "本地样件的初始尺寸。",
+        "area": "整体尺寸",
+        "trial_range": [
+          420,
+          480,
+          5
+        ]
+      },
+      {
+        "id": "seat_width",
+        "label": "坐面宽度",
+        "value": 460,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "兼顾成人坐姿空间与小户型占地。",
+        "area": "整体尺寸",
+        "trial_range": [
+          440,
+          500,
+          5
+        ]
+      },
+      {
+        "id": "seat_depth",
+        "label": "坐面深度",
+        "value": 420,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为伏案坐姿保留适中的大腿支承长度。",
+        "area": "整体尺寸",
+        "trial_range": [
+          390,
+          450,
+          5
+        ]
+      },
+      {
+        "id": "seat_thick",
+        "label": "座板厚度",
+        "value": 36,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为椅腿、靠背及插座连接预留实体厚度。",
+        "area": "椅架",
+        "trial_range": [
+          30,
+          42,
+          2
+        ]
+      },
+      {
+        "id": "leg_size",
+        "label": "椅腿方截面边长",
+        "value": 44,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "采用统一方截面的四条固定腿。",
+        "area": "椅架",
+        "trial_range": [
+          38,
+          50,
+          2
+        ]
+      },
+      {
+        "id": "leg_side",
+        "label": "椅腿中心距侧边",
+        "value": 40,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "让四腿靠近坐面外围并保留边距。",
+        "area": "椅架",
+        "trial_range": [
+          35,
+          55,
+          5
+        ]
+      },
+      {
+        "id": "leg_end",
+        "label": "椅腿中心距前后边",
+        "value": 50,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "避开坐面圆弧前缘及中央扶手插座。",
+        "area": "椅架",
+        "trial_range": [
+          45,
+          65,
+          5
+        ]
+      },
+      {
+        "id": "back_height",
+        "label": "靠背高出坐面",
+        "value": 420,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "采用适合伏案使用的中高靠背。",
+        "area": "靠背",
+        "trial_range": [
+          380,
+          480,
+          10
+        ]
+      },
+      {
+        "id": "back_width",
+        "label": "靠背宽度",
+        "value": 390,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "在坐面两侧留出活动空间。",
+        "area": "靠背",
+        "trial_range": [
+          360,
+          420,
+          10
+        ]
+      },
+      {
+        "id": "back_thick",
+        "label": "靠背前后厚度",
+        "value": 30,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "采用连续板式靠背截面。",
+        "area": "靠背",
+        "trial_range": [
+          26,
+          36,
+          2
+        ]
+      },
+      {
+        "id": "lumbar_height",
+        "label": "腰托中心高度",
+        "value": 160,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "相对坐面设置腰部支承位置。",
+        "area": "靠背",
+        "trial_range": [
+          130,
+          190,
+          5
+        ]
+      },
+      {
+        "id": "lumbar_inset",
+        "label": "腰托向前伸入量",
+        "value": 38,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "从坐面后边向前形成腰部支承。",
+        "area": "靠背",
+        "trial_range": [
+          30,
+          50,
+          2
+        ]
+      },
+      {
+        "id": "back_angle",
+        "label": "靠背上段后倾角",
+        "value": 12,
+        "unit": "°",
+        "origin": "suggested",
+        "evidence": "上段相对竖直方向后倾，兼顾伏案与短时倚靠。",
+        "area": "靠背",
+        "trial_range": [
+          8,
+          16,
+          1
+        ]
+      },
+      {
+        "id": "arm_height",
+        "label": "扶手面高出坐面",
+        "value": 210,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "暂按成人伏案时的肘部支承高度设计。",
+        "area": "扶手",
+        "trial_range": [
+          180,
+          240,
+          5
+        ]
+      },
+      {
+        "id": "arm_length",
+        "label": "扶手面长度",
+        "value": 270,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "缩短前端突出量，方便靠近书桌。",
+        "area": "扶手",
+        "trial_range": [
+          240,
+          300,
+          10
+        ]
+      },
+      {
+        "id": "arm_width",
+        "label": "扶手面宽度",
+        "value": 48,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "在紧凑外宽下提供前臂支承面。",
+        "area": "扶手",
+        "trial_range": [
+          40,
+          56,
+          2
+        ]
+      },
+      {
+        "id": "arm_thick",
+        "label": "扶手面厚度",
+        "value": 24,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为扶手面与立柱连接保留厚度。",
+        "area": "扶手",
+        "trial_range": [
+          20,
+          30,
+          2
+        ]
+      },
+      {
+        "id": "post_width",
+        "label": "扶手立柱横向厚度",
+        "value": 34,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "立柱位于坐面侧边外侧，连接插舌与扶手面。",
+        "area": "扶手",
+        "trial_range": [
+          30,
+          38,
+          2
+        ]
+      },
+      {
+        "id": "tongue_length",
+        "label": "扶手插入深度",
+        "value": 75,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "通过较长插接面承托扶手并限制偏转。",
+        "area": "扶手接口",
+        "trial_range": [
+          65,
+          85,
+          5
+        ]
+      },
+      {
+        "id": "tongue_width",
+        "label": "插舌前后宽度",
+        "value": 100,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "增大插舌前后支承跨度以限制晃动。",
+        "area": "扶手接口",
+        "trial_range": [
+          90,
+          110,
+          5
+        ]
+      },
+      {
+        "id": "tongue_thick",
+        "label": "插舌厚度",
+        "value": 30,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "采用矩形承托插舌。",
+        "area": "扶手接口",
+        "trial_range": [
+          26,
+          34,
+          2
+        ]
+      },
+      {
+        "id": "socket_depth",
+        "label": "插座底面距坐面",
+        "value": 100,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "容纳插舌、承托底壁及上方连接材料。",
+        "area": "扶手接口",
+        "trial_range": [
+          100,
+          115,
+          5
+        ]
+      },
+      {
+        "id": "socket_wall",
+        "label": "插座侧壁及底壁厚度",
+        "value": 16,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "在插舌周围保留连续承托结构。",
+        "area": "扶手接口",
+        "trial_range": [
+          14,
+          18,
+          1
+        ]
+      },
+      {
+        "id": "fit_gap",
+        "label": "插接单侧间隙",
+        "value": 0.4,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为侧向装入和重复拆换预留暂定装配间隙。",
+        "area": "扶手接口",
+        "trial_range": [
+          0.2,
+          0.8,
+          0.1
+        ]
+      },
+      {
+        "id": "pin_diameter",
+        "label": "定位销直径",
+        "value": 10,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "采用可向上拔出的圆柱定位销。",
+        "area": "定位销",
+        "trial_range": [
+          8,
+          12,
+          1
+        ]
+      },
+      {
+        "id": "pin_offset",
+        "label": "销轴距坐面侧边",
+        "value": 25,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "将销头布置在坐面边缘并穿过插舌。",
+        "area": "定位销",
+        "trial_range": [
+          22,
+          32,
+          1
+        ]
+      },
+      {
+        "id": "pin_head",
+        "label": "销头直径",
+        "value": 18,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "销头大于通孔，提供轴向止挡和抓取位置。",
+        "area": "定位销",
+        "trial_range": [
+          16,
+          22,
+          1
+        ]
+      },
+      {
+        "id": "head_height",
+        "label": "销头高度",
+        "value": 7,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "控制坐面边缘凸起并保留提取空间。",
+        "area": "定位销",
+        "trial_range": [
+          5,
+          10,
+          1
+        ]
+      }
+    ],
+    "features": [
+      {
+        "id": "seat_core",
+        "label": "座板主体",
+        "expr": "scad.make_box_rsolid(seat_width / 2 - -seat_width / 2, seat_depth / 2 - (-seat_depth / 2 + seat_thick / 2), seat_height - (seat_height - seat_thick), ((-seat_width / 2 + seat_width / 2) / 2, (-seat_depth / 2 + seat_thick / 2 + seat_depth / 2) / 2, seat_height - seat_thick))"
+      },
+      {
+        "id": "seat_nose",
+        "label": "坐面前缘圆弧体",
+        "expr": "scad.make_cylinder_rsolid(seat_thick/2,seat_width,(-seat_width/2,-seat_depth/2+seat_thick/2,seat_height-seat_thick/2),axis=(1,0,0))"
+      },
+      {
+        "id": "seat_body",
+        "label": "圆弧前缘坐面",
+        "expr": "scad.union_rsolid(seat_core, seat_nose)"
+      },
+      {
+        "id": "leg_front_left",
+        "label": "左前固定腿",
+        "expr": "scad.make_box_rsolid(-seat_width / 2 + leg_side + leg_size / 2 - (-seat_width / 2 + leg_side - leg_size / 2), -seat_depth / 2 + leg_end + leg_size / 2 - (-seat_depth / 2 + leg_end - leg_size / 2), seat_height - seat_thick + 10 - 0, ((-seat_width / 2 + leg_side - leg_size / 2 + (-seat_width / 2 + leg_side + leg_size / 2)) / 2, (-seat_depth / 2 + leg_end - leg_size / 2 + (-seat_depth / 2 + leg_end + leg_size / 2)) / 2, 0))"
+      },
+      {
+        "id": "leg_front_right",
+        "label": "右前固定腿",
+        "expr": "scad.translate_shape(leg_front_left, (seat_width - 2 * leg_side, 0, 0))"
+      },
+      {
+        "id": "leg_rear_left",
+        "label": "左后固定腿",
+        "expr": "scad.translate_shape(leg_front_left, (0, seat_depth - 2 * leg_end, 0))"
+      },
+      {
+        "id": "leg_rear_right",
+        "label": "右后固定腿",
+        "expr": "scad.translate_shape(leg_front_right, (0, seat_depth - 2 * leg_end, 0))"
+      },
+      {
+        "id": "seat_legs",
+        "label": "四腿连体座架",
+        "expr": "scad.union_rsolid(seat_body, leg_front_left, leg_front_right, leg_rear_left, leg_rear_right)"
+      },
+      {
+        "id": "back_outline",
+        "label": "腰部前凸与上段后倾截面",
+        "expr": "scad.make_polyline_rwire([(-back_width/2,seat_depth/2-20,seat_height-seat_thick+4),(-back_width/2,seat_depth/2-20,seat_height+45),(-back_width/2,seat_depth/2-lumbar_inset,seat_height+lumbar_height),(-back_width/2,seat_depth/2-lumbar_inset+(back_height-lumbar_height)*math.tan(math.radians(back_angle)),seat_height+back_height),(-back_width/2,seat_depth/2-lumbar_inset+(back_height-lumbar_height)*math.tan(math.radians(back_angle))+back_thick,seat_height+back_height),(-back_width/2,seat_depth/2-lumbar_inset+back_thick,seat_height+lumbar_height),(-back_width/2,seat_depth/2-20+back_thick,seat_height+45),(-back_width/2,seat_depth/2-20+back_thick,seat_height-seat_thick+4)],closed=True)"
+      },
+      {
+        "id": "back_face",
+        "label": "靠背封闭截面",
+        "expr": "scad.make_face_from_wire_rface(back_outline)"
+      },
+      {
+        "id": "back_panel",
+        "label": "连续腰托靠背",
+        "expr": "scad.extrude_rsolid(back_face,(1,0,0),back_width)"
+      },
+      {
+        "id": "chair_shell",
+        "label": "座板与靠背连接体",
+        "expr": "scad.union_rsolid(seat_legs, back_panel)"
+      },
+      {
+        "id": "socket_right",
+        "label": "右扶手承托插座毛坯",
+        "expr": "scad.make_box_rsolid(seat_width / 2 - (seat_width / 2 - tongue_length - socket_wall), tongue_width / 2 + socket_wall - (-tongue_width / 2 - socket_wall), seat_height - seat_thick + 8 - (seat_height - socket_depth), ((seat_width / 2 - tongue_length - socket_wall + seat_width / 2) / 2, (-tongue_width / 2 - socket_wall + (tongue_width / 2 + socket_wall)) / 2, seat_height - socket_depth))"
+      },
+      {
+        "id": "socket_left",
+        "label": "左扶手承托插座毛坯",
+        "expr": "scad.mirror_shape(socket_right,(0,0,0),(1,0,0))"
+      },
+      {
+        "id": "frame_blank",
+        "label": "带双侧插座的整体椅架",
+        "expr": "scad.union_rsolid(chair_shell, socket_right, socket_left)"
+      },
+      {
+        "id": "slot_right",
+        "label": "右扶手侧向插槽刀体",
+        "expr": "scad.make_box_rsolid(seat_width / 2 + 1 - (seat_width / 2 - tongue_length - fit_gap), tongue_width / 2 + fit_gap - (-tongue_width / 2 - fit_gap), seat_height - socket_depth + socket_wall + tongue_thick + fit_gap - (seat_height - socket_depth + socket_wall), ((seat_width / 2 - tongue_length - fit_gap + (seat_width / 2 + 1)) / 2, (-tongue_width / 2 - fit_gap + (tongue_width / 2 + fit_gap)) / 2, seat_height - socket_depth + socket_wall))"
+      },
+      {
+        "id": "slot_left",
+        "label": "左扶手侧向插槽刀体",
+        "expr": "scad.mirror_shape(slot_right,(0,0,0),(1,0,0))"
+      },
+      {
+        "id": "pin_bore_right",
+        "label": "右侧同轴定位销孔刀体",
+        "expr": "scad.make_cylinder_rsolid((pin_diameter + 2 * fit_gap) / 2, socket_depth + 2, (seat_width / 2 - pin_offset, 0, seat_height - socket_depth - 1))"
+      },
+      {
+        "id": "pin_bore_left",
+        "label": "左侧同轴定位销孔刀体",
+        "expr": "scad.make_cylinder_rsolid((pin_diameter + 2 * fit_gap) / 2, socket_depth + 2, (-seat_width / 2 + pin_offset, 0, seat_height - socket_depth - 1))"
+      },
+      {
+        "id": "chair_frame",
+        "label": "四腿靠背椅架及双侧插接孔座",
+        "expr": "scad.cut_rsolid(frame_blank, slot_right, slot_left, pin_bore_right, pin_bore_left)"
+      },
+      {
+        "id": "arm_tongue",
+        "label": "右扶手承托插舌",
+        "expr": "scad.make_box_rsolid(seat_width / 2 + post_width / 2 - (seat_width / 2 - tongue_length), tongue_width / 2 - -tongue_width / 2, seat_height - socket_depth + socket_wall + tongue_thick - (seat_height - socket_depth + socket_wall), ((seat_width / 2 - tongue_length + (seat_width / 2 + post_width / 2)) / 2, (-tongue_width / 2 + tongue_width / 2) / 2, seat_height - socket_depth + socket_wall))"
+      },
+      {
+        "id": "arm_post",
+        "label": "右扶手外侧立柱",
+        "expr": "scad.make_box_rsolid(seat_width / 2 + post_width - seat_width / 2, tongue_width / 2 - -tongue_width / 2, seat_height + arm_height - arm_thick + 8 - (seat_height - socket_depth + socket_wall), ((seat_width / 2 + (seat_width / 2 + post_width)) / 2, (-tongue_width / 2 + tongue_width / 2) / 2, seat_height - socket_depth + socket_wall))"
+      },
+      {
+        "id": "arm_pad_core",
+        "label": "右扶手支承面主体",
+        "expr": "scad.make_box_rsolid(seat_width / 2 + post_width / 2 + arm_width / 2 - (seat_width / 2 + post_width / 2 - arm_width / 2), arm_length / 2 - arm_thick / 2 - (-arm_length / 2 + arm_thick / 2), seat_height + arm_height - (seat_height + arm_height - arm_thick), ((seat_width / 2 + post_width / 2 - arm_width / 2 + (seat_width / 2 + post_width / 2 + arm_width / 2)) / 2, (-arm_length / 2 + arm_thick / 2 + (arm_length / 2 - arm_thick / 2)) / 2, seat_height + arm_height - arm_thick))"
+      },
+      {
+        "id": "arm_pad_front",
+        "label": "扶手前端圆弧体",
+        "expr": "scad.make_cylinder_rsolid(arm_thick/2,arm_width,(seat_width/2+post_width/2-arm_width/2,-arm_length/2+arm_thick/2,seat_height+arm_height-arm_thick/2),axis=(1,0,0))"
+      },
+      {
+        "id": "arm_pad_rear",
+        "label": "扶手后端圆弧体",
+        "expr": "scad.translate_shape(arm_pad_front, (0, arm_length - arm_thick, 0))"
+      },
+      {
+        "id": "arm_blank",
+        "label": "扶手面立柱与插舌连接体",
+        "expr": "scad.union_rsolid(arm_tongue, arm_post, arm_pad_core, arm_pad_front, arm_pad_rear)"
+      },
+      {
+        "id": "arm_right_body",
+        "label": "右侧可拆换扶手",
+        "expr": "scad.cut_rsolid(arm_blank, pin_bore_right)"
+      },
+      {
+        "id": "arm_left_body",
+        "label": "左侧可拆换扶手",
+        "expr": "scad.mirror_shape(arm_right_body,(0,0,0),(1,0,0))"
+      },
+      {
+        "id": "pin_shaft",
+        "label": "定位销杆",
+        "expr": "scad.make_cylinder_rsolid(pin_diameter / 2, socket_depth + 4, (0, 0, -socket_depth - 2))"
+      },
+      {
+        "id": "pin_cap",
+        "label": "定位销提取头",
+        "expr": "scad.make_cylinder_rsolid(pin_head / 2, head_height, (0, 0, 0))"
+      },
+      {
+        "id": "pin_body",
+        "label": "带止挡头的可拔定位销",
+        "expr": "scad.union_rsolid(pin_shaft, pin_cap)"
+      }
+    ],
+    "components": [
+      {
+        "id": "frame",
+        "label": "四腿连体靠背椅架",
+        "body": "chair_frame",
+        "parent": "",
+        "position": [
+          "0",
+          "0",
+          "0"
+        ],
+        "contact": [],
+        "joint": "四腿落地，座板、靠背及两侧承托插座一体连接。",
+        "axis": "fixed",
+        "travel": "0"
+      },
+      {
+        "id": "left_arm",
+        "label": "左扶手",
+        "body": "arm_left_body",
+        "parent": "frame",
+        "position": [
+          "0",
+          "0",
+          "0"
+        ],
+        "contact": [
+          "-seat_width/2+tongue_length/2",
+          "0",
+          "seat_height-socket_depth+socket_wall"
+        ],
+        "joint": "插舌从左侧插入，槽底承托，左定位销限制退出；先拔左销再向左抽出。",
+        "axis": "-X",
+        "travel": "tongue_length+5"
+      },
+      {
+        "id": "right_arm",
+        "label": "右扶手",
+        "body": "arm_right_body",
+        "parent": "frame",
+        "position": [
+          "0",
+          "0",
+          "0"
+        ],
+        "contact": [
+          "seat_width/2-tongue_length/2",
+          "0",
+          "seat_height-socket_depth+socket_wall"
+        ],
+        "joint": "插舌从右侧插入，槽底承托，右定位销限制退出；先拔右销再向右抽出。",
+        "axis": "X",
+        "travel": "tongue_length+5"
+      },
+      {
+        "id": "left_pin",
+        "label": "左扶手定位销",
+        "body": "pin_body",
+        "parent": "frame",
+        "position": [
+          "-seat_width/2+pin_offset",
+          "0",
+          "seat_height"
+        ],
+        "contact": [
+          "-seat_width/2+pin_offset",
+          "0",
+          "seat_height"
+        ],
+        "joint": "从坐面左侧上方穿入椅架和插舌同轴孔，销头支承在座板上表面。",
+        "axis": "Z",
+        "travel": "socket_depth+5"
+      },
+      {
+        "id": "right_pin",
+        "label": "右扶手定位销",
+        "body": "pin_body",
+        "parent": "frame",
+        "position": [
+          "seat_width/2-pin_offset",
+          "0",
+          "seat_height"
+        ],
+        "contact": [
+          "seat_width/2-pin_offset",
+          "0",
+          "seat_height"
+        ],
+        "joint": "从坐面右侧上方穿入椅架和插舌同轴孔，销头支承在座板上表面。",
+        "axis": "Z",
+        "travel": "socket_depth+5"
+      }
+    ],
+    "strategies": [],
+    "probes": [
+      {
+        "label": "插槽上方保留连续座板连接材料",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "socket_depth-socket_wall-tongue_thick-fit_gap",
+          "seat_thick"
+        ],
+        "option": ""
+      },
+      {
+        "label": "插座与前后椅腿之间留出装拆空间",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "seat_depth/2-leg_end-leg_size/2",
+          "tongue_width/2+socket_wall+5"
+        ],
+        "option": ""
+      },
+      {
+        "label": "销头与扶手面内侧之间留出提取间隙",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "pin_offset+post_width/2-arm_width/2-pin_head/2",
+          "5"
+        ],
+        "option": ""
+      },
+      {
+        "label": "定位销孔外侧保留插舌材料",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "pin_offset-pin_diameter/2-fit_gap",
+          "socket_wall/2"
+        ],
+        "option": ""
+      },
+      {
+        "label": "右插舌下方具有连续承托底壁",
+        "kind": "keep_box",
+        "axis": "Z",
+        "values": [
+          "seat_width/2-tongue_length+2",
+          "tongue_width/4",
+          "seat_height-socket_depth+1",
+          "seat_width/2-2",
+          "tongue_width/2-2",
+          "seat_height-socket_depth+socket_wall-1"
+        ],
+        "option": ""
+      },
+      {
+        "label": "左插舌下方具有连续承托底壁",
+        "kind": "keep_box",
+        "axis": "Z",
+        "values": [
+          "-seat_width/2+2",
+          "tongue_width/4",
+          "seat_height-socket_depth+1",
+          "-seat_width/2+tongue_length-2",
+          "tongue_width/2-2",
+          "seat_height-socket_depth+socket_wall-1"
+        ],
+        "option": ""
+      },
+      {
+        "label": "右定位销上方具备直线拔出净空",
+        "kind": "clear_cylinder",
+        "axis": "Z",
+        "values": [
+          "seat_width/2-pin_offset",
+          "0",
+          "seat_height+head_height+1",
+          "pin_head/2",
+          "socket_depth+5"
+        ],
+        "option": ""
+      },
+      {
+        "label": "左定位销上方具备直线拔出净空",
+        "kind": "clear_cylinder",
+        "axis": "Z",
+        "values": [
+          "-seat_width/2+pin_offset",
+          "0",
+          "seat_height+head_height+1",
+          "pin_head/2",
+          "socket_depth+5"
+        ],
+        "option": ""
+      },
+      {
+        "label": "座板下方中央保留腿部活动空间",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "-seat_width/2+tongue_length+socket_wall+2",
+          "-seat_depth/2",
+          "1",
+          "seat_width/2-tongue_length-socket_wall-2",
+          "seat_depth/2-leg_end-leg_size/2-2",
+          "seat_height-seat_thick-1"
+        ],
+        "option": ""
+      }
+    ],
+    "updates": [],
+    "checks": [
+      {
+        "metric": "x",
+        "target": "seat_width+post_width+arm_width"
+      },
+      {
+        "metric": "y",
+        "target": "seat_depth-lumbar_inset+(back_height-lumbar_height)*math.tan(math.radians(back_angle))+back_thick"
+      },
+      {
+        "metric": "z",
+        "target": "seat_height+back_height"
+      }
+    ]
+  },
+  "roller": {
+    "title": "快拆导向轮",
+    "summary": "点「试装」看轮子转动。换轮时，先取下锥销、抽出轮轴，再移出轮子。",
+    "requirements": [],
+    "assumptions": [
+      "暂按叉架顶部贴合车底安装，轮轴沿 X 方向，车轮沿 Y 方向滚动。",
+      "采用直孔滑动配合，暂定金属轮轴与低摩擦材料轮体，不另设轴承。",
+      "轮轴一端设挡头，另一端用横向锥销防脱；锥销采用名义直径锥度 1∶50，实际锁紧与拆卸手感需结合加工验证。",
+      "安装螺钉从叉架下方向上穿入车体，车体提供对应的螺纹接口。",
+      "换轮时先沿 +Y 方向退出锥销，再沿 +X 方向抽轴，最后向下取轮；车体周围需留出相应操作空间。",
+      "配合间隙均为名义设计值，尚未结合制造公差、载荷和实际车底空间核验。"
+    ],
+    "questions": [],
+    "clarifications": [],
+    "parameters": [
+      {
+        "id": "wheel_d",
+        "label": "轮子外径",
+        "value": 32,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "本地样件的初始尺寸。",
+        "area": "轮子"
+      },
+      {
+        "id": "wheel_w",
+        "label": "轮子宽度",
+        "value": 12,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "本地样件的初始尺寸。",
+        "area": "轮子"
+      },
+      {
+        "id": "bore_gap",
+        "label": "轮孔直径间隙",
+        "value": 0.2,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为轮子绕光轴转动留出名义间隙",
+        "area": "轮子",
+        "trial_range": [
+          0.1,
+          0.5,
+          0.05
+        ]
+      },
+      {
+        "id": "side_gap",
+        "label": "轮侧单边间隙",
+        "value": 0.4,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "避免轮侧与叉臂持续摩擦",
+        "area": "叉架",
+        "trial_range": [
+          0.2,
+          1,
+          0.1
+        ]
+      },
+      {
+        "id": "arm_t",
+        "label": "叉臂厚度",
+        "value": 4,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为轴孔提供支承长度",
+        "area": "叉架",
+        "trial_range": [
+          3,
+          6,
+          0.5
+        ]
+      },
+      {
+        "id": "arm_w",
+        "label": "叉臂前后宽度",
+        "value": 14,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "在轴孔前后保留支承材料",
+        "area": "叉架",
+        "trial_range": [
+          12,
+          18,
+          1
+        ]
+      },
+      {
+        "id": "arm_drop",
+        "label": "轴心以下叉臂长度",
+        "value": 7,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "兼顾轴孔下方壁厚和轮缘露出量",
+        "area": "叉架",
+        "trial_range": [
+          6,
+          9,
+          0.5
+        ]
+      },
+      {
+        "id": "top_gap",
+        "label": "轮顶净空",
+        "value": 4,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "轮缘与安装板之间留出滚动空间",
+        "area": "叉架",
+        "trial_range": [
+          2,
+          6,
+          0.5
+        ]
+      },
+      {
+        "id": "plate_t",
+        "label": "安装板厚度",
+        "value": 4,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "作为两侧叉臂的连接板",
+        "area": "叉架",
+        "trial_range": [
+          3,
+          6,
+          0.5
+        ]
+      },
+      {
+        "id": "fork_gap",
+        "label": "叉架轴孔直径间隙",
+        "value": 0.1,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "允许光轴沿轴向抽出",
+        "area": "叉架",
+        "trial_range": [
+          0.05,
+          0.3,
+          0.05
+        ]
+      },
+      {
+        "id": "mount_pitch",
+        "label": "安装孔中心距",
+        "value": 46,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "两处安装孔分置轮缘前后，便于工具接近",
+        "area": "叉架/安装孔",
+        "trial_range": [
+          44,
+          52,
+          2
+        ]
+      },
+      {
+        "id": "mount_d",
+        "label": "M4 安装通孔直径",
+        "value": 4.5,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "采用 M4 螺钉普通间隙通孔",
+        "area": "叉架/安装孔",
+        "trial_range": [
+          4.3,
+          4.8,
+          0.1
+        ]
+      },
+      {
+        "id": "mount_edge",
+        "label": "安装孔中心至板端距离",
+        "value": 6,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为螺钉头承压和孔边留料",
+        "area": "叉架/安装孔",
+        "trial_range": [
+          5,
+          8,
+          0.5
+        ]
+      },
+      {
+        "id": "axle_d",
+        "label": "轮轴直径",
+        "value": 6,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "作为轮孔、叉架轴孔的共同配合基准",
+        "area": "轮轴",
+        "trial_range": [
+          5,
+          8,
+          0.5
+        ]
+      },
+      {
+        "id": "head_d",
+        "label": "轴头直径",
+        "value": 10,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "轴头大于叉架轴孔形成止挡",
+        "area": "轮轴",
+        "trial_range": [
+          9,
+          12,
+          0.5
+        ]
+      },
+      {
+        "id": "head_t",
+        "label": "轴头厚度",
+        "value": 3,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "留出夹持抽轴的位置",
+        "area": "轮轴",
+        "trial_range": [
+          2.5,
+          5,
+          0.5
+        ]
+      },
+      {
+        "id": "tail_len",
+        "label": "轴尾伸出长度",
+        "value": 6,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "容纳防脱销孔并保留轴端材料",
+        "area": "轮轴",
+        "trial_range": [
+          5,
+          8,
+          0.5
+        ]
+      },
+      {
+        "id": "pin_offset",
+        "label": "销孔中心距叉臂外侧",
+        "value": 2,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "让锥销避开叉臂侧面",
+        "area": "轮轴",
+        "trial_range": [
+          1.5,
+          2.5,
+          0.1
+        ]
+      },
+      {
+        "id": "pin_d",
+        "label": "锥销中段直径",
+        "value": 2,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "与轮轴横向锥孔配套",
+        "area": "防脱锥销",
+        "trial_range": [
+          1.5,
+          2.5,
+          0.1
+        ]
+      },
+      {
+        "id": "pin_len",
+        "label": "锥销长度",
+        "value": 12,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "两端伸出轮轴，便于顶出或夹取",
+        "area": "防脱锥销",
+        "trial_range": [
+          10,
+          14,
+          1
+        ]
+      },
+      {
+        "id": "pin_ratio",
+        "label": "锥度分母",
+        "value": 50,
+        "unit": "",
+        "origin": "suggested",
+        "evidence": "采用直径锥度 1∶50 的配合形式",
+        "area": "防脱锥销"
+      }
+    ],
+    "features": [
+      {
+        "id": "wheel_blank",
+        "label": "圆柱轮坯",
+        "expr": "scad.make_cylinder_rsolid(wheel_d/2,wheel_w,(-wheel_w/2,0,0),axis=(1,0,0))"
+      },
+      {
+        "id": "wheel_bore",
+        "label": "轮心贯通轴孔刀具",
+        "expr": "scad.make_cylinder_rsolid((axle_d+bore_gap)/2,wheel_w+2,(-wheel_w/2-1,0,0),axis=(1,0,0))"
+      },
+      {
+        "id": "wheel",
+        "label": "自由滚动导向轮",
+        "expr": "scad.cut_rsolid(wheel_blank, wheel_bore)"
+      },
+      {
+        "id": "plate",
+        "label": "叉架顶部安装板",
+        "expr": "scad.make_box_rsolid(wheel_w / 2 + side_gap + arm_t - (-wheel_w / 2 - side_gap - arm_t), mount_pitch / 2 + mount_edge - (-mount_pitch / 2 - mount_edge), wheel_d / 2 + top_gap + plate_t - (wheel_d / 2 + top_gap), ((-wheel_w / 2 - side_gap - arm_t + (wheel_w / 2 + side_gap + arm_t)) / 2, (-mount_pitch / 2 - mount_edge + (mount_pitch / 2 + mount_edge)) / 2, wheel_d / 2 + top_gap))"
+      },
+      {
+        "id": "left_arm",
+        "label": "左侧轴支承叉臂",
+        "expr": "scad.make_box_rsolid(-wheel_w / 2 - side_gap - (-wheel_w / 2 - side_gap - arm_t), arm_w / 2 - -arm_w / 2, wheel_d / 2 + top_gap + plate_t / 2 - -arm_drop, ((-wheel_w / 2 - side_gap - arm_t + (-wheel_w / 2 - side_gap)) / 2, (-arm_w / 2 + arm_w / 2) / 2, -arm_drop))"
+      },
+      {
+        "id": "right_arm",
+        "label": "右侧轴支承叉臂",
+        "expr": "scad.make_box_rsolid(wheel_w / 2 + side_gap + arm_t - (wheel_w / 2 + side_gap), arm_w / 2 - -arm_w / 2, wheel_d / 2 + top_gap + plate_t / 2 - -arm_drop, ((wheel_w / 2 + side_gap + (wheel_w / 2 + side_gap + arm_t)) / 2, (-arm_w / 2 + arm_w / 2) / 2, -arm_drop))"
+      },
+      {
+        "id": "fork_blank",
+        "label": "一体式双臂叉架毛坯",
+        "expr": "scad.union_rsolid(plate, left_arm, right_arm)"
+      },
+      {
+        "id": "fork_bore",
+        "label": "两侧同轴贯通孔刀具",
+        "expr": "scad.make_cylinder_rsolid((axle_d+fork_gap)/2,wheel_w+2*side_gap+2*arm_t+2,(-wheel_w/2-side_gap-arm_t-1,0,0),axis=(1,0,0))"
+      },
+      {
+        "id": "mount_front",
+        "label": "前端 M4 通孔刀具",
+        "expr": "scad.make_cylinder_rsolid(mount_d / 2, plate_t + 2, (0, mount_pitch / 2, wheel_d / 2 + top_gap - 1))"
+      },
+      {
+        "id": "mount_back",
+        "label": "后端 M4 通孔刀具",
+        "expr": "scad.make_cylinder_rsolid(mount_d / 2, plate_t + 2, (0, -mount_pitch / 2, wheel_d / 2 + top_gap - 1))"
+      },
+      {
+        "id": "fork",
+        "label": "双孔安装叉架",
+        "expr": "scad.cut_rsolid(fork_blank, fork_bore, mount_front, mount_back)"
+      },
+      {
+        "id": "shaft",
+        "label": "贯穿式光轴",
+        "expr": "scad.make_cylinder_rsolid(axle_d/2,wheel_w+2*side_gap+2*arm_t+tail_len+head_t/2,(-wheel_w/2-side_gap-arm_t-tail_len,0,0),axis=(1,0,0))"
+      },
+      {
+        "id": "axle_head",
+        "label": "抽轴止挡头",
+        "expr": "scad.make_cylinder_rsolid(head_d/2,head_t,(wheel_w/2+side_gap+arm_t,0,0),axis=(1,0,0))"
+      },
+      {
+        "id": "axle_blank",
+        "label": "带挡头轮轴毛坯",
+        "expr": "scad.union_rsolid(shaft, axle_head)"
+      },
+      {
+        "id": "pin_bore",
+        "label": "轴尾横向锥孔刀具",
+        "expr": "scad.make_cone_rsolid((pin_d-(axle_d/2+1)/pin_ratio)/2,axle_d+2,(pin_d+(axle_d/2+1)/pin_ratio)/2,(-wheel_w/2-side_gap-arm_t-pin_offset,-axle_d/2-1,0),axis=(0,1,0))"
+      },
+      {
+        "id": "axle",
+        "label": "可抽出带销孔轮轴",
+        "expr": "scad.cut_rsolid(axle_blank, pin_bore)"
+      },
+      {
+        "id": "taper_pin",
+        "label": "横向防脱锥销",
+        "expr": "scad.make_cone_rsolid((pin_d-pin_len/(2*pin_ratio))/2,pin_len,(pin_d+pin_len/(2*pin_ratio))/2,(-wheel_w/2-side_gap-arm_t-pin_offset,-pin_len/2,0),axis=(0,1,0))"
+      }
+    ],
+    "components": [
+      {
+        "id": "fork_part",
+        "label": "安装叉架",
+        "body": "fork",
+        "parent": "",
+        "position": [
+          "0",
+          "0",
+          "0"
+        ],
+        "contact": [],
+        "joint": "顶部安装板通过两颗外部 M4 螺钉固定在车底。",
+        "axis": "fixed",
+        "travel": "0"
+      },
+      {
+        "id": "axle_part",
+        "label": "快拆轮轴",
+        "body": "axle",
+        "parent": "fork_part",
+        "position": [
+          "0",
+          "0",
+          "0"
+        ],
+        "contact": [
+          "wheel_w/2+side_gap+arm_t",
+          "0",
+          "0"
+        ],
+        "joint": "穿过两侧叉臂，右侧挡头限位；先取下防脱销，再向右抽出。",
+        "axis": "X",
+        "travel": "wheel_w+2*side_gap+2*arm_t+tail_len+2"
+      },
+      {
+        "id": "wheel_part",
+        "label": "导向轮",
+        "body": "wheel",
+        "parent": "axle_part",
+        "position": [
+          "0",
+          "0",
+          "0"
+        ],
+        "contact": [
+          "0",
+          "0",
+          "0"
+        ],
+        "joint": "轮孔套在光轴上绕 X 轴转动，两侧叉臂限制轴向窜动；抽轴后向下取出。",
+        "axis": "-Z",
+        "travel": "wheel_d/2+arm_drop+2"
+      },
+      {
+        "id": "pin_part",
+        "label": "防脱锥销",
+        "body": "taper_pin",
+        "parent": "axle_part",
+        "position": [
+          "0",
+          "0",
+          "0"
+        ],
+        "contact": [
+          "-wheel_w/2-side_gap-arm_t-pin_offset",
+          "0",
+          "0"
+        ],
+        "joint": "装入轴尾横向锥孔，限制轮轴脱出；从小端顶推，沿大端方向退出。",
+        "axis": "Y",
+        "travel": "pin_len/2+axle_d/2+2"
+      }
+    ],
+    "strategies": [],
+    "probes": [
+      {
+        "label": "轮孔直径大于轮轴直径",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "axle_d+bore_gap",
+          "axle_d"
+        ],
+        "option": ""
+      },
+      {
+        "label": "轮顶与安装板之间保留净空",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "-wheel_w/2",
+          "-arm_w/2",
+          "wheel_d/2",
+          "wheel_w/2",
+          "arm_w/2",
+          "wheel_d/2+top_gap"
+        ],
+        "option": ""
+      },
+      {
+        "label": "轮子左侧避开叉臂",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "-wheel_w/2-side_gap",
+          "-arm_w/2",
+          "axle_d/2+fork_gap",
+          "-wheel_w/2",
+          "arm_w/2",
+          "wheel_d/2"
+        ],
+        "option": ""
+      },
+      {
+        "label": "轮子右侧避开叉臂",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "wheel_w/2",
+          "-arm_w/2",
+          "axle_d/2+fork_gap",
+          "wheel_w/2+side_gap",
+          "arm_w/2",
+          "wheel_d/2"
+        ],
+        "option": ""
+      },
+      {
+        "label": "前端 M4 螺钉穿入空间",
+        "kind": "clear_cylinder",
+        "axis": "Z",
+        "values": [
+          "0",
+          "mount_pitch/2",
+          "-arm_drop",
+          "mount_d/2",
+          "wheel_d/2+top_gap+plate_t+arm_drop"
+        ],
+        "option": ""
+      },
+      {
+        "label": "后端 M4 螺钉穿入空间",
+        "kind": "clear_cylinder",
+        "axis": "Z",
+        "values": [
+          "0",
+          "-mount_pitch/2",
+          "-arm_drop",
+          "mount_d/2",
+          "wheel_d/2+top_gap+plate_t+arm_drop"
+        ],
+        "option": ""
+      },
+      {
+        "label": "防脱锥销大端避开叉臂外侧",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "pin_offset",
+          "(pin_d+pin_len/(2*pin_ratio))/2"
+        ],
+        "option": ""
+      },
+      {
+        "label": "销孔外侧保留轴尾材料",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "tail_len-pin_offset",
+          "(pin_d+axle_d/(2*pin_ratio))/2"
+        ],
+        "option": ""
+      },
+      {
+        "label": "轴头能够挡住叉架轴孔",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "head_d",
+          "axle_d+fork_gap"
+        ],
+        "option": ""
+      },
+      {
+        "label": "轮缘低于叉臂底端",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "wheel_d/2",
+          "arm_drop"
+        ],
+        "option": ""
+      }
+    ],
+    "updates": [],
+    "checks": [
+      {
+        "metric": "x",
+        "target": "wheel_w+2*side_gap+2*arm_t+tail_len+head_t"
+      },
+      {
+        "metric": "y",
+        "target": "mount_pitch+2*mount_edge"
+      },
+      {
+        "metric": "z",
+        "target": "wheel_d+top_gap+plate_t"
+      }
+    ]
+  },
+  "drawer": {
+    "title": "分格抽屉",
+    "summary": "点「试装」拉开抽屉，再试着改变外壳宽度，看看内盒和滑动间隙。",
+    "requirements": [],
+    "assumptions": [
+      "外壳采用前开口、背面封闭的箱体，内盒直接在壳底滑动，不加金属导轨。",
+      "按常见76×76 mm便签和长度不超过180 mm的笔安排分格。",
+      "内盒左右各预留0.6 mm名义滑动间隙，顶部预留1.5 mm，实际间隙需结合制作工艺调整。",
+      "拉手与内盒一体成形，采用前伸式横梁，暂留19 mm指间净深。",
+      "前方为-Y方向，不设置防脱止挡，允许直接取下内盒；完全抽出时桌角前方需另有约192 mm操作空间。",
+      "尚未进行实体建模、滑动试验或抓握验证。"
+    ],
+    "questions": [],
+    "clarifications": [],
+    "parameters": [
+      {
+        "id": "width",
+        "label": "外壳宽度",
+        "value": 160,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "兼顾便签、笔槽和桌角余量。",
+        "area": "整体尺寸",
+        "trial_range": [
+          145,
+          180,
+          5
+        ]
+      },
+      {
+        "id": "depth",
+        "label": "外壳深度",
+        "value": 195,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "留出纵向放笔空间及前伸拉手位置。",
+        "area": "整体尺寸",
+        "trial_range": [
+          190,
+          205,
+          5
+        ]
+      },
+      {
+        "id": "height",
+        "label": "整体高度",
+        "value": 58,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "单层低矮桌面收纳比例。",
+        "area": "整体尺寸",
+        "trial_range": [
+          50,
+          75,
+          1
+        ]
+      },
+      {
+        "id": "case_wall",
+        "label": "外壳壁厚",
+        "value": 3,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "顶板、底板、侧壁和背板共用壁厚。",
+        "area": "外壳",
+        "trial_range": [
+          2.5,
+          4,
+          0.5
+        ]
+      },
+      {
+        "id": "side_gap",
+        "label": "单侧滑动间隙",
+        "value": 0.6,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为内盒沿壳体滑动预留名义间隙。",
+        "area": "内盒",
+        "trial_range": [
+          0.3,
+          1,
+          0.1
+        ]
+      },
+      {
+        "id": "top_gap",
+        "label": "顶部滑动间隙",
+        "value": 1.5,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "避免盒口与外壳顶板名义干涉。",
+        "area": "内盒",
+        "trial_range": [
+          0.8,
+          2.5,
+          0.1
+        ]
+      },
+      {
+        "id": "tray_wall",
+        "label": "内盒壁厚",
+        "value": 2.5,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "内盒侧壁、底板及隔板共用厚度。",
+        "area": "内盒",
+        "trial_range": [
+          2,
+          3.5,
+          0.5
+        ]
+      },
+      {
+        "id": "note_width",
+        "label": "便签格净宽",
+        "value": 90,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "方便放入常见方形便签并留取用余量。",
+        "area": "内盒",
+        "trial_range": [
+          82,
+          105,
+          1
+        ]
+      },
+      {
+        "id": "divider_drop",
+        "label": "隔板低于盒口",
+        "value": 8,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "降低分隔处高度，方便取放文具。",
+        "area": "内盒",
+        "trial_range": [
+          4,
+          15,
+          1
+        ]
+      },
+      {
+        "id": "handle_width",
+        "label": "拉手外宽",
+        "value": 88,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "横向居中，供多指抓握。",
+        "area": "内盒/拉手",
+        "trial_range": [
+          70,
+          110,
+          2
+        ]
+      },
+      {
+        "id": "handle_depth",
+        "label": "拉手前伸量",
+        "value": 25,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "兼顾指间空间和桌角总深度。",
+        "area": "内盒/拉手",
+        "trial_range": [
+          22,
+          30,
+          1
+        ]
+      },
+      {
+        "id": "handle_height",
+        "label": "拉手高度",
+        "value": 13,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "横梁采用较宽的抓握面。",
+        "area": "内盒/拉手",
+        "trial_range": [
+          10,
+          18,
+          1
+        ]
+      },
+      {
+        "id": "handle_bar",
+        "label": "拉手梁厚",
+        "value": 6,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "横梁与两端连接臂共用厚度。",
+        "area": "内盒/拉手",
+        "trial_range": [
+          5,
+          8,
+          0.5
+        ]
+      }
+    ],
+    "features": [
+      {
+        "id": "case_blank",
+        "label": "外壳整体毛坯",
+        "expr": "scad.make_box_rsolid(width / 2 - -width / 2, depth - 0, height - 0, ((-width / 2 + width / 2) / 2, (0 + depth) / 2, 0))"
+      },
+      {
+        "id": "case_cavity",
+        "label": "前开口滑动腔刀体",
+        "expr": "scad.make_box_rsolid(width / 2 - case_wall - (-width / 2 + case_wall), depth - case_wall - -1, height - case_wall - case_wall, ((-width / 2 + case_wall + (width / 2 - case_wall)) / 2, (-1 + (depth - case_wall)) / 2, case_wall))"
+      },
+      {
+        "id": "case_body",
+        "label": "带底板及后挡板的外壳",
+        "expr": "scad.cut_rsolid(case_blank, case_cavity)"
+      },
+      {
+        "id": "tray_blank",
+        "label": "内盒外轮廓",
+        "expr": "scad.make_box_rsolid(width / 2 - case_wall - side_gap - (-width / 2 + case_wall + side_gap), depth - case_wall - 0, height - case_wall - top_gap - case_wall, ((-width / 2 + case_wall + side_gap + (width / 2 - case_wall - side_gap)) / 2, (0 + (depth - case_wall)) / 2, case_wall))"
+      },
+      {
+        "id": "tray_cavity",
+        "label": "内盒向上开口刀体",
+        "expr": "scad.make_box_rsolid(width / 2 - case_wall - side_gap - tray_wall - (-width / 2 + case_wall + side_gap + tray_wall), depth - case_wall - tray_wall - tray_wall, height - case_wall - top_gap + 1 - (case_wall + tray_wall), ((-width / 2 + case_wall + side_gap + tray_wall + (width / 2 - case_wall - side_gap - tray_wall)) / 2, (tray_wall + (depth - case_wall - tray_wall)) / 2, case_wall + tray_wall))"
+      },
+      {
+        "id": "tray_shell",
+        "label": "开口内盒主体",
+        "expr": "scad.cut_rsolid(tray_blank, tray_cavity)"
+      },
+      {
+        "id": "divider",
+        "label": "便签与笔槽纵向隔板",
+        "expr": "scad.make_box_rsolid(-width / 2 + case_wall + side_gap + 2 * tray_wall + note_width - (-width / 2 + case_wall + side_gap + tray_wall + note_width), depth - case_wall - tray_wall / 2 - tray_wall / 2, height - case_wall - top_gap - divider_drop - (case_wall + tray_wall / 2), ((-width / 2 + case_wall + side_gap + tray_wall + note_width + (-width / 2 + case_wall + side_gap + 2 * tray_wall + note_width)) / 2, (tray_wall / 2 + (depth - case_wall - tray_wall / 2)) / 2, case_wall + tray_wall / 2))"
+      },
+      {
+        "id": "tray_divided",
+        "label": "左右分格内盒",
+        "expr": "scad.union_rsolid(tray_shell, divider)"
+      },
+      {
+        "id": "handle_blank",
+        "label": "前伸拉手毛坯",
+        "expr": "scad.make_box_rsolid(handle_width / 2 - -handle_width / 2, tray_wall / 2 - -handle_depth, (height - top_gap + handle_height) / 2 - (height - top_gap - handle_height) / 2, ((-handle_width / 2 + handle_width / 2) / 2, (-handle_depth + tray_wall / 2) / 2, (height - top_gap - handle_height) / 2))"
+      },
+      {
+        "id": "handle_opening",
+        "label": "拉手上下贯通指孔刀体",
+        "expr": "scad.make_box_rsolid(handle_width / 2 - handle_bar - (-handle_width / 2 + handle_bar), 1 - (-handle_depth + handle_bar), (height - top_gap + handle_height) / 2 + 1 - ((height - top_gap - handle_height) / 2 - 1), ((-handle_width / 2 + handle_bar + (handle_width / 2 - handle_bar)) / 2, (-handle_depth + handle_bar + 1) / 2, (height - top_gap - handle_height) / 2 - 1))"
+      },
+      {
+        "id": "handle",
+        "label": "双端连接横向拉手",
+        "expr": "scad.cut_rsolid(handle_blank, handle_opening)"
+      },
+      {
+        "id": "tray_body",
+        "label": "带一体拉手的分格抽屉",
+        "expr": "scad.union_rsolid(tray_divided, handle)"
+      }
+    ],
+    "components": [
+      {
+        "id": "housing",
+        "label": "桌面抽屉外壳",
+        "body": "case_body",
+        "parent": "",
+        "position": [
+          "0",
+          "0",
+          "0"
+        ],
+        "contact": [],
+        "joint": "底板平放在桌面上，前方开放，背板限制内盒推入深度。",
+        "axis": "fixed",
+        "travel": "0"
+      },
+      {
+        "id": "drawer",
+        "label": "可取出分格内盒",
+        "body": "tray_body",
+        "parent": "housing",
+        "position": [
+          "0",
+          "0",
+          "0"
+        ],
+        "contact": [
+          "0",
+          "(depth-case_wall)/2",
+          "case_wall"
+        ],
+        "joint": "内盒底面由外壳底板承托，两侧壁导向，闭合时后壁抵住外壳背板，可向前完全抽出。",
+        "axis": "-Y",
+        "travel": "depth-case_wall+1"
+      }
+    ],
+    "strategies": [],
+    "probes": [
+      {
+        "label": "闭合后总宽不超过桌角宽度",
+        "kind": "le",
+        "axis": "Z",
+        "values": [
+          "width",
+          "180"
+        ],
+        "option": ""
+      },
+      {
+        "label": "计入前伸拉手后的总深度不超过桌角深度",
+        "kind": "le",
+        "axis": "Z",
+        "values": [
+          "depth+handle_depth",
+          "230"
+        ],
+        "option": ""
+      },
+      {
+        "label": "左侧滑动间隙沿内盒全深贯通",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "-width/2+case_wall",
+          "0",
+          "case_wall",
+          "-width/2+case_wall+side_gap",
+          "depth-case_wall",
+          "height-case_wall-top_gap"
+        ],
+        "option": ""
+      },
+      {
+        "label": "右侧滑动间隙沿内盒全深贯通",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "width/2-case_wall-side_gap",
+          "0",
+          "case_wall",
+          "width/2-case_wall",
+          "depth-case_wall",
+          "height-case_wall-top_gap"
+        ],
+        "option": ""
+      },
+      {
+        "label": "盒口与外壳顶板之间保留滑动净空",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "-width/2+case_wall+side_gap",
+          "0",
+          "height-case_wall-top_gap",
+          "width/2-case_wall-side_gap",
+          "depth-case_wall",
+          "height-case_wall"
+        ],
+        "option": ""
+      },
+      {
+        "label": "拉手横梁后方可上下穿入手指",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "-handle_width/2+handle_bar",
+          "-handle_depth+handle_bar",
+          "0",
+          "handle_width/2-handle_bar",
+          "0",
+          "height"
+        ],
+        "option": ""
+      },
+      {
+        "label": "便签格保留完整放置空间",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "-width/2+case_wall+side_gap+tray_wall",
+          "tray_wall",
+          "case_wall+tray_wall",
+          "-width/2+case_wall+side_gap+tray_wall+note_width",
+          "depth-case_wall-tray_wall",
+          "height-case_wall-top_gap"
+        ],
+        "option": ""
+      },
+      {
+        "label": "笔槽保留纵向连续净空",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "-width/2+case_wall+side_gap+2*tray_wall+note_width",
+          "tray_wall",
+          "case_wall+tray_wall",
+          "width/2-case_wall-side_gap-tray_wall",
+          "depth-case_wall-tray_wall",
+          "height-case_wall-top_gap"
+        ],
+        "option": ""
+      },
+      {
+        "label": "外壳底板连续承托内盒",
+        "kind": "keep_box",
+        "axis": "Z",
+        "values": [
+          "-width/2+case_wall",
+          "0",
+          "0",
+          "width/2-case_wall",
+          "depth-case_wall",
+          "case_wall"
+        ],
+        "option": ""
+      }
+    ],
+    "updates": [],
+    "checks": [
+      {
+        "metric": "x",
+        "target": "width"
+      },
+      {
+        "metric": "y",
+        "target": "depth+handle_depth"
+      },
+      {
+        "metric": "z",
+        "target": "height"
+      }
+    ]
+  },
+  "clip": {
+    "title": "理线扣",
+    "summary": "试着调整入口和收口。几何能说明卡臂需要让开多少，实际卡紧程度还要用材料试验确认。",
+    "requirements": [],
+    "assumptions": [
+      "暂按线缆沿 Y 轴布置、从上方压入设计。",
+      "暂选具有弹性恢复能力的 PA12 尼龙，优先考虑尼龙粉末烧结成形。",
+      "线槽净宽暂取 6.4 mm，允许线缆沿轴向滑动，不以夹紧线皮为目标。",
+      "卡口净宽暂取 4.8 mm，压入时两臂名义上各需向外让位 0.6 mm。",
+      "底面预留完整平面供双面胶粘贴，胶带不计入交付实体。",
+      "弹臂回弹、实际按压力、反复开启寿命及胶带抗剥离能力需要实物试验。"
+    ],
+    "questions": [],
+    "clarifications": [],
+    "parameters": [
+      {
+        "id": "cable_d",
+        "label": "适配线缆外径",
+        "value": 6,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "本地样件的初始尺寸。",
+        "area": "整体尺寸"
+      },
+      {
+        "id": "base_w",
+        "label": "底座宽度",
+        "value": 20,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "兼顾背胶覆盖面积和两侧拨动空间。",
+        "area": "整体尺寸",
+        "trial_range": [
+          16,
+          26,
+          1
+        ]
+      },
+      {
+        "id": "length",
+        "label": "理线扣长度",
+        "value": 16,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "提供连续的线缆支承长度与粘贴面积。",
+        "area": "整体尺寸",
+        "trial_range": [
+          12,
+          22,
+          1
+        ]
+      },
+      {
+        "id": "base_t",
+        "label": "底座厚度",
+        "value": 2,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为弹臂根部提供连续支承。",
+        "area": "背胶底座",
+        "trial_range": [
+          1.6,
+          3,
+          0.2
+        ]
+      },
+      {
+        "id": "clearance",
+        "label": "线槽直径余量",
+        "value": 0.4,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "给线皮与成形偏差留出名义间隙。",
+        "area": "弹性卡扣",
+        "trial_range": [
+          0.2,
+          0.8,
+          0.1
+        ]
+      },
+      {
+        "id": "capture",
+        "label": "卡口相对线径收窄量",
+        "value": 1.2,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "形成小于线径的回位卡口。",
+        "area": "弹性卡扣",
+        "trial_range": [
+          0.6,
+          1.6,
+          0.1
+        ]
+      },
+      {
+        "id": "arm_t",
+        "label": "弹臂壁厚",
+        "value": 1.2,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "作为柔韧尼龙弹臂的初始试制厚度。",
+        "area": "弹性卡扣",
+        "trial_range": [
+          1,
+          1.6,
+          0.1
+        ]
+      },
+      {
+        "id": "rise",
+        "label": "卡口高出线径的距离",
+        "value": 1.5,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "增加弹臂有效高度并给线缆上方留出回位空间。",
+        "area": "弹性卡扣",
+        "trial_range": [
+          1,
+          2.5,
+          0.25
+        ]
+      },
+      {
+        "id": "lead_h",
+        "label": "导入斜面高度",
+        "value": 2.4,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "提供从宽入口过渡到窄卡口的压入行程。",
+        "area": "弹性卡扣",
+        "trial_range": [
+          2,
+          3,
+          0.2
+        ]
+      },
+      {
+        "id": "flare",
+        "label": "拨片单侧外扩量",
+        "value": 1.6,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "使入口宽于线径并留出手指可触及的外翻边。",
+        "area": "弹性卡扣",
+        "trial_range": [
+          1.2,
+          2.2,
+          0.2
+        ]
+      },
+      {
+        "id": "lip_h",
+        "label": "卡唇下斜面高度",
+        "value": 1.3,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "形成内收卡唇，同时保留向外掰开后的取线通道。",
+        "area": "弹性卡扣",
+        "trial_range": [
+          1,
+          1.6,
+          0.1
+        ]
+      }
+    ],
+    "features": [
+      {
+        "id": "base",
+        "label": "平底背胶座",
+        "expr": "scad.make_box_rsolid(base_w / 2 - -base_w / 2, length / 2 - -length / 2, base_t - 0, ((-base_w / 2 + base_w / 2) / 2, (-length / 2 + length / 2) / 2, 0))"
+      },
+      {
+        "id": "arm_outline",
+        "label": "右弹臂及外翻卡唇截面",
+        "expr": "scad.make_polyline_rwire([((cable_d+clearance)/2,-length/2,base_t-0.5),((cable_d+clearance)/2,-length/2,base_t+cable_d+rise-lip_h),((cable_d-capture)/2,-length/2,base_t+cable_d+rise),((cable_d+clearance)/2+flare,-length/2,base_t+cable_d+rise+lead_h),((cable_d+clearance)/2+flare+arm_t,-length/2,base_t+cable_d+rise+lead_h),((cable_d+clearance)/2+arm_t,-length/2,base_t+cable_d+rise),((cable_d+clearance)/2+arm_t,-length/2,base_t+arm_t),((cable_d+clearance)/2+arm_t*1.6,-length/2,base_t),((cable_d+clearance)/2+arm_t*1.6,-length/2,base_t-0.5)],closed=True)"
+      },
+      {
+        "id": "arm_face",
+        "label": "右弹臂封闭截面",
+        "expr": "scad.make_face_from_wire_rface(arm_outline,normal=(0,1,0))"
+      },
+      {
+        "id": "right_arm",
+        "label": "右侧弹臂与解锁拨片",
+        "expr": "scad.extrude_rsolid(arm_face,(0,1,0),length)"
+      },
+      {
+        "id": "left_arm",
+        "label": "左侧对称弹臂与解锁拨片",
+        "expr": "scad.mirror_shape(right_arm,(0,0,0),(1,0,0))"
+      },
+      {
+        "id": "clip",
+        "label": "一体式背胶理线扣",
+        "expr": "scad.union_rsolid(base, right_arm, left_arm)"
+      }
+    ],
+    "strategies": [],
+    "probes": [
+      {
+        "label": "线槽能够容纳标称圆线",
+        "kind": "clear_cylinder",
+        "axis": "Y",
+        "values": [
+          "0",
+          "-length/2",
+          "base_t+cable_d/2",
+          "cable_d/2",
+          "length"
+        ],
+        "option": ""
+      },
+      {
+        "label": "回位卡口小于线缆外径",
+        "kind": "le",
+        "axis": "Z",
+        "values": [
+          "cable_d-capture",
+          "cable_d"
+        ],
+        "option": ""
+      },
+      {
+        "label": "顶部导入口宽于线缆外径",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "cable_d+clearance+2*flare",
+          "cable_d"
+        ],
+        "option": ""
+      },
+      {
+        "label": "卡唇下方保留完整线径高度",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "cable_d+rise-lip_h",
+          "cable_d"
+        ],
+        "option": ""
+      },
+      {
+        "label": "两侧拨片向外张开时仍有底座边缘余量",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "base_w/2",
+          "(cable_d+clearance)/2+flare+arm_t+capture/2"
+        ],
+        "option": ""
+      },
+      {
+        "label": "背胶底座保持连续完整",
+        "kind": "keep_box",
+        "axis": "Z",
+        "values": [
+          "-base_w/2",
+          "-length/2",
+          "0",
+          "base_w/2",
+          "length/2",
+          "base_t"
+        ],
+        "option": ""
+      },
+      {
+        "label": "卡口中央保持贯通",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "-(cable_d-capture)/2",
+          "-length/2",
+          "base_t",
+          "(cable_d-capture)/2",
+          "length/2",
+          "base_t+cable_d+rise+lead_h"
+        ],
+        "option": ""
+      }
+    ],
+    "updates": [],
+    "checks": [
+      {
+        "metric": "x",
+        "target": "base_w"
+      },
+      {
+        "metric": "y",
+        "target": "length"
+      },
+      {
+        "metric": "z",
+        "target": "base_t+cable_d+rise+lead_h"
+      }
+    ],
+    "fit_checks": [
+      {
+        "rule": {
+          "label": "按原尺寸试放 · 线槽能够容纳标称圆线",
+          "kind": "clear_cylinder",
+          "axis": "Y",
+          "values": [
+            "0",
+            "-length/2",
+            "base_t+cable_d/2",
+            "cable_d/2",
+            "length"
+          ],
+          "option": ""
+        },
+        "parameters": [
+          "cable_d"
+        ],
+        "source_mm": [
+          6
+        ],
+        "proposed_mm": [
+          6.0
+        ],
+        "pose": "proposal",
+        "size_basis": "stated",
+        "restored": false
+      }
+    ]
+  },
+  "phone": {
+    "title": "充电支架",
+    "summary": "试着调整后靠角度或两侧托爪间距，检查充电头和前挡的位置。",
+    "requirements": [],
+    "assumptions": [
+      "采用一体式固定角度结构，手机从上方放入和取出。",
+      "手机充电接口暂按底边居中考虑，预留 32 mm 宽的开放式充电通道。",
+      "托槽净宽按手机厚度增加 2 mm，方便带壳放入。",
+      "承托面后缘暂定离桌面 48 mm，为插头和线缆弯曲留出空间。",
+      "暂按常规直头充电线考虑，特殊加长插头、实际重心稳定性及材料强度尚未验证。"
+    ],
+    "questions": [],
+    "clarifications": [],
+    "parameters": [
+      {
+        "id": "base_width",
+        "label": "底座宽度",
+        "value": 92,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "底座比手机两侧各宽 7 mm。",
+        "area": "整体尺寸",
+        "trial_range": [
+          84,
+          110,
+          2
+        ]
+      },
+      {
+        "id": "base_depth",
+        "label": "底座前后长度",
+        "value": 120,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为后倾手机提供前后支承范围。",
+        "area": "整体尺寸",
+        "trial_range": [
+          105,
+          145,
+          5
+        ]
+      },
+      {
+        "id": "phone_width",
+        "label": "带壳手机宽度",
+        "value": 78,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "本地样件的初始尺寸。",
+        "area": "手机适配"
+      },
+      {
+        "id": "phone_thickness",
+        "label": "带壳手机厚度",
+        "value": 12,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "本地样件的初始尺寸。",
+        "area": "手机适配"
+      },
+      {
+        "id": "tilt",
+        "label": "靠背后倾角",
+        "value": 15,
+        "unit": "°",
+        "origin": "suggested",
+        "evidence": "相对竖直方向后倾，便于桌面观看。",
+        "area": "靠背与托爪",
+        "trial_range": [
+          10,
+          22,
+          1
+        ]
+      },
+      {
+        "id": "back_height",
+        "label": "靠背有效长度",
+        "value": 105,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为手机背面提供较长的支承区域。",
+        "area": "靠背与托爪",
+        "trial_range": [
+          85,
+          125,
+          5
+        ]
+      },
+      {
+        "id": "seat_height",
+        "label": "承托面后缘高度",
+        "value": 48,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为底部充电插头及线缆预留操作空间。",
+        "area": "靠背与托爪",
+        "trial_range": [
+          42,
+          60,
+          2
+        ]
+      },
+      {
+        "id": "cable_gap",
+        "label": "中央充电开口宽度",
+        "value": 32,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "兼顾充电插头操作空间和左右托爪宽度。",
+        "area": "靠背与托爪",
+        "trial_range": [
+          24,
+          40,
+          2
+        ]
+      },
+      {
+        "id": "fit_gap",
+        "label": "托槽厚度余量",
+        "value": 2,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "避免带壳手机放入时过紧。",
+        "area": "靠背与托爪",
+        "trial_range": [
+          1,
+          4,
+          0.5
+        ]
+      },
+      {
+        "id": "lip_height",
+        "label": "前挡边高度",
+        "value": 8,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "拦住手机底部，尽量减少屏幕遮挡。",
+        "area": "靠背与托爪",
+        "trial_range": [
+          5,
+          12,
+          1
+        ]
+      },
+      {
+        "id": "wall",
+        "label": "靠背及托爪板厚",
+        "value": 6,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "采用统一板厚连接托面、靠背和挡边。",
+        "area": "靠背与托爪",
+        "trial_range": [
+          4,
+          8,
+          1
+        ]
+      },
+      {
+        "id": "base_thickness",
+        "label": "底座厚度",
+        "value": 6,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为左右支柱提供连续的连接底板。",
+        "area": "底座",
+        "trial_range": [
+          5,
+          9,
+          1
+        ]
+      },
+      {
+        "id": "front_reach",
+        "label": "底座前伸长度",
+        "value": 42,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "从承托面后缘的垂直投影向前延伸。",
+        "area": "底座",
+        "trial_range": [
+          35,
+          50,
+          1
+        ]
+      },
+      {
+        "id": "post_depth",
+        "label": "承托支柱厚度",
+        "value": 12,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "在托爪下方设置竖向支柱，将载荷传到底座。",
+        "area": "底座",
+        "trial_range": [
+          10,
+          16,
+          1
+        ]
+      }
+    ],
+    "features": [
+      {
+        "id": "base",
+        "label": "平底桌面底座",
+        "expr": "scad.make_box_rsolid(base_width / 2 - -base_width / 2, base_depth - front_reach - -front_reach, base_thickness - 0, ((-base_width / 2 + base_width / 2) / 2, (-front_reach + (base_depth - front_reach)) / 2, 0))"
+      },
+      {
+        "id": "cradle_outline",
+        "label": "靠背托槽及前挡边一体截面",
+        "expr": "scad.make_polyline_rwire([(0,-phone_thickness-fit_gap-wall,-wall),(0,wall,-wall),(0,wall,back_height),(0,0,back_height),(0,0,0),(0,-phone_thickness-fit_gap,0),(0,-phone_thickness-fit_gap,lip_height),(0,-phone_thickness-fit_gap-wall,lip_height)],closed=True)"
+      },
+      {
+        "id": "cradle_face",
+        "label": "托爪封闭侧截面",
+        "expr": "scad.make_face_from_wire_rface(cradle_outline,normal=(1,0,0))"
+      },
+      {
+        "id": "cradle_blank",
+        "label": "单侧靠背与托爪",
+        "expr": "scad.extrude_rsolid(cradle_face,(1,0,0),(phone_width-cable_gap)/2)"
+      },
+      {
+        "id": "cradle_tilted",
+        "label": "后倾托槽",
+        "expr": "scad.rotate_shape(cradle_blank,-tilt,axis=(1,0,0),origin=(0,0,0))"
+      },
+      {
+        "id": "left_cradle",
+        "label": "左侧靠背和防滑托爪",
+        "expr": "scad.translate_shape(cradle_tilted, (-phone_width / 2, 0, seat_height))"
+      },
+      {
+        "id": "right_cradle",
+        "label": "右侧靠背和防滑托爪",
+        "expr": "scad.translate_shape(cradle_tilted, (cable_gap / 2, 0, seat_height))"
+      },
+      {
+        "id": "left_post",
+        "label": "左侧承托支柱",
+        "expr": "scad.make_box_rsolid(-cable_gap / 2 - -phone_width / 2, post_depth * 0.25 - -post_depth * 0.75, seat_height - 1 - (base_thickness - 2), ((-phone_width / 2 + -cable_gap / 2) / 2, (-post_depth * 0.75 + post_depth * 0.25) / 2, base_thickness - 2))"
+      },
+      {
+        "id": "right_post",
+        "label": "右侧承托支柱",
+        "expr": "scad.make_box_rsolid(phone_width / 2 - cable_gap / 2, post_depth * 0.25 - -post_depth * 0.75, seat_height - 1 - (base_thickness - 2), ((cable_gap / 2 + phone_width / 2) / 2, (-post_depth * 0.75 + post_depth * 0.25) / 2, base_thickness - 2))"
+      },
+      {
+        "id": "support_base",
+        "label": "底座与双支柱",
+        "expr": "scad.union_rsolid(base, left_post, right_post)"
+      },
+      {
+        "id": "phone_stand",
+        "label": "双托爪充电手机支架",
+        "expr": "scad.union_rsolid(support_base, left_cradle, right_cradle)"
+      }
+    ],
+    "strategies": [],
+    "probes": [
+      {
+        "label": "充电接口下方至底座上方留空",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "-cable_gap/2+0.1",
+          "-front_reach",
+          "base_thickness+0.1",
+          "cable_gap/2-0.1",
+          "wall",
+          "seat_height+lip_height"
+        ],
+        "option": ""
+      },
+      {
+        "label": "托槽净宽覆盖带壳手机厚度",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "phone_thickness+fit_gap",
+          "phone_thickness"
+        ],
+        "option": ""
+      },
+      {
+        "label": "左右托爪均有实际承托宽度",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "(phone_width-cable_gap)/2",
+          "wall"
+        ],
+        "option": ""
+      },
+      {
+        "label": "底座宽度覆盖左右支柱",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "base_width",
+          "phone_width"
+        ],
+        "option": ""
+      },
+      {
+        "label": "左支柱连续连接至底座",
+        "kind": "keep_box",
+        "axis": "Z",
+        "values": [
+          "-phone_width/2+0.5",
+          "-post_depth/2",
+          "base_thickness-1",
+          "-cable_gap/2-0.5",
+          "0",
+          "seat_height-wall-2"
+        ],
+        "option": ""
+      },
+      {
+        "label": "右支柱连续连接至底座",
+        "kind": "keep_box",
+        "axis": "Z",
+        "values": [
+          "cable_gap/2+0.5",
+          "-post_depth/2",
+          "base_thickness-1",
+          "phone_width/2-0.5",
+          "0",
+          "seat_height-wall-2"
+        ],
+        "option": ""
+      }
+    ],
+    "updates": [],
+    "checks": [
+      {
+        "metric": "x",
+        "target": "base_width"
+      },
+      {
+        "metric": "y",
+        "target": "base_depth"
+      },
+      {
+        "metric": "z",
+        "target": "seat_height+back_height*math.cos(math.radians(tilt))"
+      }
+    ]
+  },
+  "joined": {
+    "title": "圆榫连接的扶手椅",
+    "summary": "座板、靠背、椅腿和扶手共 10 件。点「看连接」可以分开看每处的圆榫和孔，再合起来。",
+    "requirements": [],
+    "assumptions": [],
+    "questions": [],
+    "clarifications": [],
+    "parameters": [
+      {
+        "id": "seat_height",
+        "label": "座面离地高度",
+        "value": 450,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "成人办公坐姿的初始试调高度",
+        "area": "整体尺寸",
+        "trial_range": [
+          400,
+          500,
+          5
+        ]
+      },
+      {
+        "id": "seat_width",
+        "label": "座面宽度",
+        "value": 500,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为成人坐姿预留横向活动空间",
+        "area": "整体尺寸",
+        "trial_range": [
+          450,
+          560,
+          10
+        ]
+      },
+      {
+        "id": "seat_depth",
+        "label": "座面前缘至靠背底部深度",
+        "value": 440,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "兼顾大腿承托和膝后空间",
+        "area": "整体尺寸",
+        "trial_range": [
+          390,
+          480,
+          5
+        ]
+      },
+      {
+        "id": "seat_thickness",
+        "label": "座板厚度",
+        "value": 40,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "预留前缘圆弧及连接区域",
+        "area": "座板",
+        "trial_range": [
+          35,
+          55,
+          5
+        ]
+      },
+      {
+        "id": "front_radius",
+        "label": "座面前缘圆弧半径",
+        "value": 28,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "形成向下过渡的瀑布式前缘",
+        "area": "座板",
+        "trial_range": [
+          15,
+          32,
+          1
+        ]
+      },
+      {
+        "id": "back_height",
+        "label": "靠背高度",
+        "value": 520,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "覆盖腰部至肩胛附近的支承区域",
+        "area": "靠背",
+        "trial_range": [
+          450,
+          620,
+          10
+        ]
+      },
+      {
+        "id": "lumbar_projection",
+        "label": "腰托控制点前凸量",
+        "value": 32,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "通过靠背侧面弧线形成腰部支承",
+        "area": "靠背",
+        "trial_range": [
+          15,
+          45,
+          1
+        ]
+      },
+      {
+        "id": "back_recline",
+        "label": "靠背顶部后移量",
+        "value": 85,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "使靠背上部自然向后倾斜",
+        "area": "靠背",
+        "trial_range": [
+          50,
+          120,
+          5
+        ]
+      },
+      {
+        "id": "lumbar_height",
+        "label": "腰托控制点离座高度",
+        "value": 180,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "作为腰部曲线的初始控制位置",
+        "area": "靠背",
+        "trial_range": [
+          150,
+          230,
+          5
+        ]
+      },
+      {
+        "id": "back_width",
+        "label": "靠背宽度",
+        "value": 440,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "略窄于座面，留出两侧活动空间",
+        "area": "靠背",
+        "trial_range": [
+          390,
+          450,
+          10
+        ]
+      },
+      {
+        "id": "back_thickness",
+        "label": "靠背水平厚度",
+        "value": 42,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "保证底部具有连续的平面连接区",
+        "area": "靠背",
+        "trial_range": [
+          35,
+          55,
+          1
+        ]
+      },
+      {
+        "id": "leg_size",
+        "label": "椅腿方截面边长",
+        "value": 48,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "采用四条相同的方形支腿",
+        "area": "椅腿",
+        "trial_range": [
+          40,
+          60,
+          2
+        ]
+      },
+      {
+        "id": "leg_side_inset",
+        "label": "椅腿侧边内缩量",
+        "value": 24,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "支腿外侧略收于座板边缘",
+        "area": "椅腿",
+        "trial_range": [
+          15,
+          40,
+          1
+        ]
+      },
+      {
+        "id": "leg_front_inset",
+        "label": "前腿距座板前缘",
+        "value": 45,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为小腿活动及座板前缘留出空间",
+        "area": "椅腿",
+        "trial_range": [
+          30,
+          65,
+          5
+        ]
+      },
+      {
+        "id": "leg_rear_inset",
+        "label": "后腿距座板后缘",
+        "value": 12,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "使后部支承靠近靠背安装区域",
+        "area": "椅腿",
+        "trial_range": [
+          8,
+          30,
+          2
+        ]
+      },
+      {
+        "id": "arm_height",
+        "label": "扶手面高出座面",
+        "value": 230,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "成人坐姿前臂承托的初始试调高度",
+        "area": "扶手",
+        "trial_range": [
+          180,
+          280,
+          5
+        ]
+      },
+      {
+        "id": "arm_length",
+        "label": "扶手承托长度",
+        "value": 250,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "为前臂提供承托并留出前方起身空间",
+        "area": "扶手",
+        "trial_range": [
+          210,
+          280,
+          5
+        ]
+      },
+      {
+        "id": "arm_width",
+        "label": "扶手承托宽度",
+        "value": 70,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "兼顾前臂接触面积和座位净宽",
+        "area": "扶手",
+        "trial_range": [
+          60,
+          85,
+          5
+        ]
+      },
+      {
+        "id": "arm_thickness",
+        "label": "扶手板厚度",
+        "value": 28,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "预留圆角和底部连接区域",
+        "area": "扶手",
+        "trial_range": [
+          24,
+          36,
+          2
+        ]
+      },
+      {
+        "id": "arm_radius",
+        "label": "扶手边缘圆角半径",
+        "value": 8,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "缓和前臂接触边缘",
+        "area": "扶手",
+        "trial_range": [
+          4,
+          10,
+          1
+        ]
+      },
+      {
+        "id": "arm_offset",
+        "label": "扶手中心距座面前缘",
+        "value": 235,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "使承托区略偏座面中后部并避开靠背",
+        "area": "扶手",
+        "trial_range": [
+          200,
+          250,
+          5
+        ]
+      },
+      {
+        "id": "arm_post_width",
+        "label": "扶手立柱横向厚度",
+        "value": 40,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "采用外置立柱，保留座板侧面连接区域",
+        "area": "扶手立柱",
+        "trial_range": [
+          32,
+          44,
+          2
+        ]
+      },
+      {
+        "id": "arm_post_depth",
+        "label": "扶手立柱前后宽度",
+        "value": 90,
+        "unit": "mm",
+        "origin": "suggested",
+        "evidence": "扩大立柱与座板侧面的连接范围",
+        "area": "扶手立柱",
+        "trial_range": [
+          70,
+          110,
+          5
+        ]
+      }
+    ],
+    "features": [
+      {
+        "id": "seat_bottom_edge",
+        "label": "座板底边",
+        "expr": "scad.make_line_redge((-seat_width/2,0,seat_height-seat_thickness),(-seat_width/2,seat_depth+back_thickness,seat_height-seat_thickness))"
+      },
+      {
+        "id": "seat_rear_edge",
+        "label": "座板后端边",
+        "expr": "scad.make_line_redge((-seat_width/2,seat_depth+back_thickness,seat_height-seat_thickness),(-seat_width/2,seat_depth+back_thickness,seat_height))"
+      },
+      {
+        "id": "seat_top_edge",
+        "label": "座板承托面轮廓",
+        "expr": "scad.make_line_redge((-seat_width/2,seat_depth+back_thickness,seat_height),(-seat_width/2,front_radius,seat_height))"
+      },
+      {
+        "id": "seat_front_arc",
+        "label": "座面前缘下弯圆弧",
+        "expr": "scad.make_three_point_arc_redge((-seat_width/2,front_radius,seat_height),(-seat_width/2,front_radius-front_radius/math.sqrt(2),seat_height-front_radius+front_radius/math.sqrt(2)),(-seat_width/2,0,seat_height-front_radius))"
+      },
+      {
+        "id": "seat_front_edge",
+        "label": "座板前端收边",
+        "expr": "scad.make_line_redge((-seat_width/2,0,seat_height-front_radius),(-seat_width/2,0,seat_height-seat_thickness))"
+      },
+      {
+        "id": "seat_wire",
+        "label": "座板封闭侧轮廓",
+        "expr": "scad.make_wire_from_edges_rwire([seat_bottom_edge,seat_rear_edge,seat_top_edge,seat_front_arc,seat_front_edge])"
+      },
+      {
+        "id": "seat_profile",
+        "label": "座板侧截面",
+        "expr": "scad.make_face_from_wire_rface(seat_wire,normal=(1,0,0))"
+      },
+      {
+        "id": "seat_body",
+        "label": "圆弧前缘座板",
+        "expr": "scad.extrude_rsolid(seat_profile,(1,0,0),seat_width)"
+      },
+      {
+        "id": "back_inner_arc",
+        "label": "腰背承托曲线",
+        "expr": "scad.make_three_point_arc_redge((-back_width/2,seat_depth,seat_height),(-back_width/2,seat_depth-lumbar_projection,seat_height+lumbar_height),(-back_width/2,seat_depth+back_recline,seat_height+back_height))"
+      },
+      {
+        "id": "back_top_edge",
+        "label": "靠背顶部收边",
+        "expr": "scad.make_line_redge((-back_width/2,seat_depth+back_recline,seat_height+back_height),(-back_width/2,seat_depth+back_recline+back_thickness,seat_height+back_height))"
+      },
+      {
+        "id": "back_outer_arc",
+        "label": "靠背外侧随形曲线",
+        "expr": "scad.make_three_point_arc_redge((-back_width/2,seat_depth+back_recline+back_thickness,seat_height+back_height),(-back_width/2,seat_depth-lumbar_projection+back_thickness,seat_height+lumbar_height),(-back_width/2,seat_depth+back_thickness,seat_height))"
+      },
+      {
+        "id": "back_base_edge",
+        "label": "靠背底部连接边",
+        "expr": "scad.make_line_redge((-back_width/2,seat_depth+back_thickness,seat_height),(-back_width/2,seat_depth,seat_height))"
+      },
+      {
+        "id": "back_wire",
+        "label": "靠背封闭弧形轮廓",
+        "expr": "scad.make_wire_from_edges_rwire([back_inner_arc,back_top_edge,back_outer_arc,back_base_edge])"
+      },
+      {
+        "id": "back_profile",
+        "label": "靠背弧形侧截面",
+        "expr": "scad.make_face_from_wire_rface(back_wire,normal=(1,0,0))"
+      },
+      {
+        "id": "back_body",
+        "label": "一体曲面腰背板",
+        "expr": "scad.extrude_rsolid(back_profile,(1,0,0),back_width)"
+      },
+      {
+        "id": "leg_body",
+        "label": "方截面承重椅腿",
+        "expr": "scad.make_box_rsolid(leg_size,leg_size,seat_height-seat_thickness)"
+      },
+      {
+        "id": "arm_post_body",
+        "label": "外置扶手立柱",
+        "expr": "scad.make_box_rsolid(arm_post_width,arm_post_depth,seat_thickness+arm_height-arm_thickness)"
+      },
+      {
+        "id": "arm_blank",
+        "label": "扶手承托板毛坯",
+        "expr": "scad.make_box_rsolid(arm_width,arm_length,arm_thickness)"
+      },
+      {
+        "id": "arm_body",
+        "label": "圆角扶手承托板",
+        "expr": "scad.fillet_rsolid(arm_blank,ql.edges(),arm_radius)"
+      },
+      {
+        "id": "fit_joint_1_peg",
+        "label": "曲面靠背定位圆榫",
+        "expr": "scad.union_rsolid(back_body,scad.make_cylinder_rsolid(6.0,14.95,(-101.2,seat_depth + back_thickness / 2,seat_height + 0.25),(0, 0, -1)),scad.make_cylinder_rsolid(6.0,14.95,(101.2,seat_depth + back_thickness / 2,seat_height + 0.25),(0, 0, -1)))"
+      },
+      {
+        "id": "fit_joint_1_socket",
+        "label": "座板配合孔",
+        "expr": "scad.cut_rsolid(seat_body,scad.make_cylinder_rsolid(6.25,15.3,(-101.2,seat_depth + back_thickness / 2,seat_height + 0.25),(0, 0, -1)),scad.make_cylinder_rsolid(6.25,15.3,(101.2,seat_depth + back_thickness / 2,seat_height + 0.25),(0, 0, -1)))"
+      },
+      {
+        "id": "fit_joint_2_peg",
+        "label": "左前椅腿定位圆榫",
+        "expr": "scad.union_rsolid(leg_body,scad.make_cylinder_rsolid(6.0,14.95,(0.0,-11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)),scad.make_cylinder_rsolid(6.0,14.95,(0.0,11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)))"
+      },
+      {
+        "id": "fit_joint_2_socket",
+        "label": "座板配合孔",
+        "expr": "scad.cut_rsolid(fit_joint_1_socket,scad.make_cylinder_rsolid(6.25,15.3,(-seat_width / 2 + leg_side_inset + leg_size / 2,leg_front_inset + leg_size / 2 + -11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)),scad.make_cylinder_rsolid(6.25,15.3,(-seat_width / 2 + leg_side_inset + leg_size / 2,leg_front_inset + leg_size / 2 + 11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)))"
+      },
+      {
+        "id": "fit_joint_3_peg",
+        "label": "右前椅腿定位圆榫",
+        "expr": "scad.union_rsolid(leg_body,scad.make_cylinder_rsolid(6.0,14.95,(0.0,-11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)),scad.make_cylinder_rsolid(6.0,14.95,(0.0,11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)))"
+      },
+      {
+        "id": "fit_joint_3_socket",
+        "label": "座板配合孔",
+        "expr": "scad.cut_rsolid(fit_joint_2_socket,scad.make_cylinder_rsolid(6.25,15.3,(seat_width / 2 - leg_side_inset - leg_size / 2,leg_front_inset + leg_size / 2 + -11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)),scad.make_cylinder_rsolid(6.25,15.3,(seat_width / 2 - leg_side_inset - leg_size / 2,leg_front_inset + leg_size / 2 + 11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)))"
+      },
+      {
+        "id": "fit_joint_4_peg",
+        "label": "左后椅腿定位圆榫",
+        "expr": "scad.union_rsolid(leg_body,scad.make_cylinder_rsolid(6.0,14.95,(0.0,-11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)),scad.make_cylinder_rsolid(6.0,14.95,(0.0,11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)))"
+      },
+      {
+        "id": "fit_joint_4_socket",
+        "label": "座板配合孔",
+        "expr": "scad.cut_rsolid(fit_joint_3_socket,scad.make_cylinder_rsolid(6.25,15.3,(-seat_width / 2 + leg_side_inset + leg_size / 2,seat_depth + back_thickness - leg_rear_inset - leg_size / 2 + -11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)),scad.make_cylinder_rsolid(6.25,15.3,(-seat_width / 2 + leg_side_inset + leg_size / 2,seat_depth + back_thickness - leg_rear_inset - leg_size / 2 + 11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)))"
+      },
+      {
+        "id": "fit_joint_5_peg",
+        "label": "右后椅腿定位圆榫",
+        "expr": "scad.union_rsolid(leg_body,scad.make_cylinder_rsolid(6.0,14.95,(0.0,-11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)),scad.make_cylinder_rsolid(6.0,14.95,(0.0,11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)))"
+      },
+      {
+        "id": "fit_joint_5_socket",
+        "label": "座板配合孔",
+        "expr": "scad.cut_rsolid(fit_joint_4_socket,scad.make_cylinder_rsolid(6.25,15.3,(seat_width / 2 - leg_side_inset - leg_size / 2,seat_depth + back_thickness - leg_rear_inset - leg_size / 2 + -11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)),scad.make_cylinder_rsolid(6.25,15.3,(seat_width / 2 - leg_side_inset - leg_size / 2,seat_depth + back_thickness - leg_rear_inset - leg_size / 2 + 11.04,seat_height - seat_thickness + -0.25),(0, 0, 1)))"
+      },
+      {
+        "id": "fit_joint_6_peg",
+        "label": "左扶手立柱定位圆榫",
+        "expr": "scad.union_rsolid(arm_post_body,scad.make_cylinder_rsolid(6.0,14.95,(-seat_width / 2 - (-seat_width / 2 - arm_post_width / 2) + -0.25,-20.7,seat_height - seat_thickness / 2 - (seat_height - seat_thickness)),(1, 0, 0)),scad.make_cylinder_rsolid(6.0,14.95,(-seat_width / 2 - (-seat_width / 2 - arm_post_width / 2) + -0.25,20.7,seat_height - seat_thickness / 2 - (seat_height - seat_thickness)),(1, 0, 0)))"
+      },
+      {
+        "id": "fit_joint_6_socket",
+        "label": "座板配合孔",
+        "expr": "scad.cut_rsolid(fit_joint_5_socket,scad.make_cylinder_rsolid(6.25,15.3,(-seat_width / 2 + -0.25,arm_offset + -20.7,seat_height - seat_thickness / 2),(1, 0, 0)),scad.make_cylinder_rsolid(6.25,15.3,(-seat_width / 2 + -0.25,arm_offset + 20.7,seat_height - seat_thickness / 2),(1, 0, 0)))"
+      },
+      {
+        "id": "fit_joint_7_peg",
+        "label": "右扶手立柱定位圆榫",
+        "expr": "scad.union_rsolid(arm_post_body,scad.make_cylinder_rsolid(6.0,14.95,(seat_width / 2 - (seat_width / 2 + arm_post_width / 2) + 0.25,-20.7,seat_height - seat_thickness / 2 - (seat_height - seat_thickness)),(-1, 0, 0)),scad.make_cylinder_rsolid(6.0,14.95,(seat_width / 2 - (seat_width / 2 + arm_post_width / 2) + 0.25,20.7,seat_height - seat_thickness / 2 - (seat_height - seat_thickness)),(-1, 0, 0)))"
+      },
+      {
+        "id": "fit_joint_7_socket",
+        "label": "座板配合孔",
+        "expr": "scad.cut_rsolid(fit_joint_6_socket,scad.make_cylinder_rsolid(6.25,15.3,(seat_width / 2 + 0.25,arm_offset + -20.7,seat_height - seat_thickness / 2),(-1, 0, 0)),scad.make_cylinder_rsolid(6.25,15.3,(seat_width / 2 + 0.25,arm_offset + 20.7,seat_height - seat_thickness / 2),(-1, 0, 0)))"
+      },
+      {
+        "id": "fit_joint_8_peg",
+        "label": "左扶手承托板定位圆榫",
+        "expr": "scad.union_rsolid(arm_body,scad.make_cylinder_rsolid(6.0,14.95,(0.0,-20.7,0.25),(0, 0, -1)),scad.make_cylinder_rsolid(6.0,14.95,(0.0,20.7,0.25),(0, 0, -1)))"
+      },
+      {
+        "id": "fit_joint_8_socket",
+        "label": "左扶手立柱配合孔",
+        "expr": "scad.cut_rsolid(fit_joint_6_peg,scad.make_cylinder_rsolid(6.25,15.3,(0.0,-20.7,seat_height + arm_height - arm_thickness - (seat_height - seat_thickness) + 0.25),(0, 0, -1)),scad.make_cylinder_rsolid(6.25,15.3,(0.0,20.7,seat_height + arm_height - arm_thickness - (seat_height - seat_thickness) + 0.25),(0, 0, -1)))"
+      },
+      {
+        "id": "fit_joint_9_peg",
+        "label": "右扶手承托板定位圆榫",
+        "expr": "scad.union_rsolid(arm_body,scad.make_cylinder_rsolid(6.0,14.95,(0.0,-20.7,0.25),(0, 0, -1)),scad.make_cylinder_rsolid(6.0,14.95,(0.0,20.7,0.25),(0, 0, -1)))"
+      },
+      {
+        "id": "fit_joint_9_socket",
+        "label": "右扶手立柱配合孔",
+        "expr": "scad.cut_rsolid(fit_joint_7_peg,scad.make_cylinder_rsolid(6.25,15.3,(0.0,-20.7,seat_height + arm_height - arm_thickness - (seat_height - seat_thickness) + 0.25),(0, 0, -1)),scad.make_cylinder_rsolid(6.25,15.3,(0.0,20.7,seat_height + arm_height - arm_thickness - (seat_height - seat_thickness) + 0.25),(0, 0, -1)))"
+      }
+    ],
+    "components": [
+      {
+        "id": "seat",
+        "label": "座板",
+        "body": "fit_joint_7_socket",
+        "parent": "",
+        "position": [
+          "0",
+          "0",
+          "0"
+        ],
+        "contact": [],
+        "joint": "座板作为整椅装配基准",
+        "axis": "fixed",
+        "travel": "0"
+      },
+      {
+        "id": "backrest",
+        "label": "曲面靠背",
+        "body": "fit_joint_1_peg",
+        "parent": "seat",
+        "position": [
+          "0",
+          "0",
+          "0"
+        ],
+        "contact": [
+          "0",
+          "seat_depth+back_thickness/2",
+          "seat_height"
+        ],
+        "joint": "对接 · 座板后部上表面",
+        "axis": "fixed",
+        "travel": "0"
+      },
+      {
+        "id": "front_left_leg",
+        "label": "左前椅腿",
+        "body": "fit_joint_2_peg",
+        "parent": "seat",
+        "position": [
+          "-seat_width/2+leg_side_inset+leg_size/2",
+          "leg_front_inset+leg_size/2",
+          "0"
+        ],
+        "contact": [
+          "-seat_width/2+leg_side_inset+leg_size/2",
+          "leg_front_inset+leg_size/2",
+          "seat_height-seat_thickness"
+        ],
+        "joint": "对接 · 座板左前下表面",
+        "axis": "fixed",
+        "travel": "0"
+      },
+      {
+        "id": "front_right_leg",
+        "label": "右前椅腿",
+        "body": "fit_joint_3_peg",
+        "parent": "seat",
+        "position": [
+          "seat_width/2-leg_side_inset-leg_size/2",
+          "leg_front_inset+leg_size/2",
+          "0"
+        ],
+        "contact": [
+          "seat_width/2-leg_side_inset-leg_size/2",
+          "leg_front_inset+leg_size/2",
+          "seat_height-seat_thickness"
+        ],
+        "joint": "对接 · 座板右前下表面",
+        "axis": "fixed",
+        "travel": "0"
+      },
+      {
+        "id": "rear_left_leg",
+        "label": "左后椅腿",
+        "body": "fit_joint_4_peg",
+        "parent": "seat",
+        "position": [
+          "-seat_width/2+leg_side_inset+leg_size/2",
+          "seat_depth+back_thickness-leg_rear_inset-leg_size/2",
+          "0"
+        ],
+        "contact": [
+          "-seat_width/2+leg_side_inset+leg_size/2",
+          "seat_depth+back_thickness-leg_rear_inset-leg_size/2",
+          "seat_height-seat_thickness"
+        ],
+        "joint": "对接 · 座板左后下表面",
+        "axis": "fixed",
+        "travel": "0"
+      },
+      {
+        "id": "rear_right_leg",
+        "label": "右后椅腿",
+        "body": "fit_joint_5_peg",
+        "parent": "seat",
+        "position": [
+          "seat_width/2-leg_side_inset-leg_size/2",
+          "seat_depth+back_thickness-leg_rear_inset-leg_size/2",
+          "0"
+        ],
+        "contact": [
+          "seat_width/2-leg_side_inset-leg_size/2",
+          "seat_depth+back_thickness-leg_rear_inset-leg_size/2",
+          "seat_height-seat_thickness"
+        ],
+        "joint": "对接 · 座板右后下表面",
+        "axis": "fixed",
+        "travel": "0"
+      },
+      {
+        "id": "left_arm_post",
+        "label": "左扶手立柱",
+        "body": "fit_joint_8_socket",
+        "parent": "seat",
+        "position": [
+          "-seat_width/2-arm_post_width/2",
+          "arm_offset",
+          "seat_height-seat_thickness"
+        ],
+        "contact": [
+          "-seat_width/2",
+          "arm_offset",
+          "seat_height-seat_thickness/2"
+        ],
+        "joint": "对接 · 座板左侧中部外表面",
+        "axis": "fixed",
+        "travel": "0"
+      },
+      {
+        "id": "right_arm_post",
+        "label": "右扶手立柱",
+        "body": "fit_joint_9_socket",
+        "parent": "seat",
+        "position": [
+          "seat_width/2+arm_post_width/2",
+          "arm_offset",
+          "seat_height-seat_thickness"
+        ],
+        "contact": [
+          "seat_width/2",
+          "arm_offset",
+          "seat_height-seat_thickness/2"
+        ],
+        "joint": "对接 · 座板右侧中部外表面",
+        "axis": "fixed",
+        "travel": "0"
+      },
+      {
+        "id": "left_arm_pad",
+        "label": "左扶手承托板",
+        "body": "fit_joint_8_peg",
+        "parent": "left_arm_post",
+        "position": [
+          "-seat_width/2-arm_post_width/2",
+          "arm_offset",
+          "seat_height+arm_height-arm_thickness"
+        ],
+        "contact": [
+          "-seat_width/2-arm_post_width/2",
+          "arm_offset",
+          "seat_height+arm_height-arm_thickness"
+        ],
+        "joint": "对接 · 左扶手立柱顶部",
+        "axis": "fixed",
+        "travel": "0"
+      },
+      {
+        "id": "right_arm_pad",
+        "label": "右扶手承托板",
+        "body": "fit_joint_9_peg",
+        "parent": "right_arm_post",
+        "position": [
+          "seat_width/2+arm_post_width/2",
+          "arm_offset",
+          "seat_height+arm_height-arm_thickness"
+        ],
+        "contact": [
+          "seat_width/2+arm_post_width/2",
+          "arm_offset",
+          "seat_height+arm_height-arm_thickness"
+        ],
+        "joint": "对接 · 右扶手立柱顶部",
+        "axis": "fixed",
+        "travel": "0"
+      }
+    ],
+    "strategies": [],
+    "probes": [
+      {
+        "label": "靠背宽度不超出座板两侧",
+        "kind": "le",
+        "axis": "Z",
+        "values": [
+          "back_width",
+          "seat_width"
+        ],
+        "option": ""
+      },
+      {
+        "label": "座板前缘圆弧下方保留实体厚度",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "seat_thickness-front_radius",
+          "3"
+        ],
+        "option": ""
+      },
+      {
+        "label": "腰托控制位置低于靠背顶部",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "back_height-lumbar_height",
+          "1"
+        ],
+        "option": ""
+      },
+      {
+        "label": "座板下方两侧椅腿之间保持腿部净空",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "-seat_width/2+leg_side_inset+leg_size+1",
+          "0",
+          "1",
+          "seat_width/2-leg_side_inset-leg_size-1",
+          "seat_depth",
+          "seat_height-seat_thickness-1"
+        ],
+        "option": ""
+      },
+      {
+        "label": "座面中央保留连续承托区域",
+        "kind": "keep_box",
+        "axis": "Z",
+        "values": [
+          "-seat_width/4",
+          "front_radius+1",
+          "seat_height-seat_thickness/2",
+          "seat_width/4",
+          "seat_depth/2",
+          "seat_height-1"
+        ],
+        "option": ""
+      },
+      {
+        "label": "两侧扶手之间保留连续坐姿空间",
+        "kind": "clear_box",
+        "axis": "Z",
+        "values": [
+          "-seat_width/2-arm_post_width/2+arm_width/2+1",
+          "arm_offset-arm_length/2",
+          "seat_height+1",
+          "seat_width/2+arm_post_width/2-arm_width/2-1",
+          "arm_offset+arm_length/2",
+          "seat_height+arm_height+1"
+        ],
+        "option": ""
+      },
+      {
+        "label": "扶手后端与腰托前凸区域留出间距",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "seat_depth-lumbar_projection-arm_offset-arm_length/2",
+          "10"
+        ],
+        "option": ""
+      },
+      {
+        "label": "立柱顶面落在扶手板底部平坦区域内",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "arm_width-2*arm_radius",
+          "arm_post_width"
+        ],
+        "option": ""
+      },
+      {
+        "label": "扶手立柱前端避开座板前缘圆弧",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "arm_offset-arm_post_depth/2",
+          "front_radius"
+        ],
+        "option": ""
+      },
+      {
+        "label": "扶手圆角之间保留侧壁直段",
+        "kind": "ge",
+        "axis": "Z",
+        "values": [
+          "arm_thickness-2*arm_radius",
+          "2"
+        ],
+        "option": ""
+      }
+    ],
+    "updates": [],
+    "checks": [
+      {
+        "metric": "x",
+        "target": "seat_width+arm_post_width+arm_width"
+      },
+      {
+        "metric": "y",
+        "target": "seat_depth+back_thickness+back_recline"
+      },
+      {
+        "metric": "z",
+        "target": "seat_height+back_height"
+      }
+    ],
+    "interface_policy": {
+      "version": "1.2",
+      "methods": [
+        "frame",
+        "mate"
+      ],
+      "auto": true,
+      "explicit_surface": false,
+      "required": []
+    },
+    "joinery": {
+      "before": 19,
+      "bodies": {
+        "seat": "seat_body",
+        "backrest": "back_body",
+        "front_left_leg": "leg_body",
+        "front_right_leg": "leg_body",
+        "rear_left_leg": "leg_body",
+        "rear_right_leg": "leg_body",
+        "left_arm_post": "arm_post_body",
+        "right_arm_post": "arm_post_body",
+        "left_arm_pad": "arm_body",
+        "right_arm_pad": "arm_body"
+      },
+      "pairs": [
+        {
+          "a": "backrest",
+          "b": "seat",
+          "axis": 2,
+          "sign": -1,
+          "reverse": false,
+          "radius": 6.0,
+          "length": 14.7,
+          "gap": 0.25,
+          "offsets": [
+            [
+              -101.2,
+              0.0,
+              0.0
+            ],
+            [
+              101.2,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        {
+          "a": "front_left_leg",
+          "b": "seat",
+          "axis": 2,
+          "sign": 1,
+          "reverse": false,
+          "radius": 6.0,
+          "length": 14.7,
+          "gap": 0.25,
+          "offsets": [
+            [
+              0.0,
+              -11.04,
+              0.0
+            ],
+            [
+              0.0,
+              11.04,
+              0.0
+            ]
+          ]
+        },
+        {
+          "a": "front_right_leg",
+          "b": "seat",
+          "axis": 2,
+          "sign": 1,
+          "reverse": false,
+          "radius": 6.0,
+          "length": 14.7,
+          "gap": 0.25,
+          "offsets": [
+            [
+              0.0,
+              -11.04,
+              0.0
+            ],
+            [
+              0.0,
+              11.04,
+              0.0
+            ]
+          ]
+        },
+        {
+          "a": "rear_left_leg",
+          "b": "seat",
+          "axis": 2,
+          "sign": 1,
+          "reverse": false,
+          "radius": 6.0,
+          "length": 14.7,
+          "gap": 0.25,
+          "offsets": [
+            [
+              0.0,
+              -11.04,
+              0.0
+            ],
+            [
+              0.0,
+              11.04,
+              0.0
+            ]
+          ]
+        },
+        {
+          "a": "rear_right_leg",
+          "b": "seat",
+          "axis": 2,
+          "sign": 1,
+          "reverse": false,
+          "radius": 6.0,
+          "length": 14.7,
+          "gap": 0.25,
+          "offsets": [
+            [
+              0.0,
+              -11.04,
+              0.0
+            ],
+            [
+              0.0,
+              11.04,
+              0.0
+            ]
+          ]
+        },
+        {
+          "a": "left_arm_post",
+          "b": "seat",
+          "axis": 0,
+          "sign": 1,
+          "reverse": false,
+          "radius": 6.0,
+          "length": 14.7,
+          "gap": 0.25,
+          "offsets": [
+            [
+              0.0,
+              -20.7,
+              0.0
+            ],
+            [
+              0.0,
+              20.7,
+              0.0
+            ]
+          ]
+        },
+        {
+          "a": "right_arm_post",
+          "b": "seat",
+          "axis": 0,
+          "sign": -1,
+          "reverse": false,
+          "radius": 6.0,
+          "length": 14.7,
+          "gap": 0.25,
+          "offsets": [
+            [
+              0.0,
+              -20.7,
+              0.0
+            ],
+            [
+              0.0,
+              20.7,
+              0.0
+            ]
+          ]
+        },
+        {
+          "a": "left_arm_pad",
+          "b": "left_arm_post",
+          "axis": 2,
+          "sign": -1,
+          "reverse": false,
+          "radius": 6.0,
+          "length": 14.7,
+          "gap": 0.25,
+          "offsets": [
+            [
+              0.0,
+              -20.7,
+              0.0
+            ],
+            [
+              0.0,
+              20.7,
+              0.0
+            ]
+          ]
+        },
+        {
+          "a": "right_arm_pad",
+          "b": "right_arm_post",
+          "axis": 2,
+          "sign": -1,
+          "reverse": false,
+          "radius": 6.0,
+          "length": 14.7,
+          "gap": 0.25,
+          "offsets": [
+            [
+              0.0,
+              -20.7,
+              0.0
+            ],
+            [
+              0.0,
+              20.7,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "generated": [
+        "fit_joint_1_peg",
+        "fit_joint_1_socket",
+        "fit_joint_2_peg",
+        "fit_joint_2_socket",
+        "fit_joint_3_peg",
+        "fit_joint_3_socket",
+        "fit_joint_4_peg",
+        "fit_joint_4_socket",
+        "fit_joint_5_peg",
+        "fit_joint_5_socket",
+        "fit_joint_6_peg",
+        "fit_joint_6_socket",
+        "fit_joint_7_peg",
+        "fit_joint_7_socket",
+        "fit_joint_8_peg",
+        "fit_joint_8_socket",
+        "fit_joint_9_peg",
+        "fit_joint_9_socket"
+      ]
+    }
+  }
+}

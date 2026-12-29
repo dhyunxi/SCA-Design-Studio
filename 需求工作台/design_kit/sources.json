@@ -1,0 +1,216 @@
+{
+  "licenses": {
+    "agentcad": "Apache-2.0",
+    "barati": "MIT",
+    "bd": "Apache-2.0",
+    "quarantine": "see sources/bd/LICENSE"
+  },
+  "source_pins": {
+    "barati": [
+      "BaratiLab/mechanical-engineering-skills",
+      "119b1a946e2ea43784f5d045057b59757a1a7dd1"
+    ],
+    "agentcad": [
+      "n3r/AgentCAD",
+      "4b00aa503776eef9404bea9e489f3a244f423d3c"
+    ],
+    "bosl": [
+      "BelfrySCAD/BOSL2",
+      "e3d33174a6c971cccd78fd3d7913c18387b89a43"
+    ],
+    "bd": [
+      "build123d/bd_warehouse",
+      "27da3e2a1c9377f7731a4931f0e45a2f0751b9ed"
+    ],
+    "nop": [
+      "nophead/NopSCADlib",
+      "7db2734fb6e4298f5840863b628861991e7d6c84"
+    ],
+    "freecad": [
+      "shaise/FreeCAD_FastenersWB",
+      "1bf77f734d1b2caf7b78987c18bdf0f2da6df360"
+    ]
+  },
+  "package": {
+    "url": "https://files.pythonhosted.org/packages/7d/4b/2eadc5c20456b0ddff63c1b14444a7f2852ceb7956b578b521162a4e8149/bd_warehouse-0.4.0-py3-none-any.whl",
+    "filename": "bd_warehouse-0.4.0-py3-none-any.whl",
+    "digests": {
+      "blake2b_256": "7d4b2eadc5c20456b0ddff63c1b14444a7f2852ceb7956b578b521162a4e8149",
+      "md5": "3bd3ba58de234049826ebd273a57f561",
+      "sha256": "2bb830513dc53a5095904d645a92466e629a50bd5493783544bdf3a7d5efc339"
+    },
+    "upload_time_iso_8601": "2026-10-07T17:50:07.634198Z"
+  },
+  "files": {
+    "sources/barati/LICENSE": {
+      "sha256": "6f39e04fa146498cf0c8a76c40325c2938f11189c1cac4d5b6f4f33246658d47",
+      "source": "https://github.com/BaratiLab/mechanical-engineering-skills/blob/119b1a946e2ea43784f5d045057b59757a1a7dd1/LICENSE",
+      "license": "MIT"
+    },
+    "sources/barati/parametric-part-cad/guide.md": {
+      "sha256": "879bfb7d26c896b7a6f18d65f98bb200b785634279e6b2be2661454198f0d23c",
+      "source": "https://github.com/BaratiLab/mechanical-engineering-skills/blob/119b1a946e2ea43784f5d045057b59757a1a7dd1/skills/parametric-part-cad/SKILL.md",
+      "license": "MIT"
+    },
+    "sources/barati/parametric-part-cad/references/design_defaults.md": {
+      "sha256": "e435a223dc3af2ed6e6ff33c0bfa94106463b487b6d7d6bf0224a666808e0676",
+      "source": "https://github.com/BaratiLab/mechanical-engineering-skills/blob/119b1a946e2ea43784f5d045057b59757a1a7dd1/skills/parametric-part-cad/references/design_defaults.md",
+      "license": "MIT"
+    },
+    "sources/barati/cadsmith-text-to-cad/guide.md": {
+      "sha256": "3c2d8b1fa01c1d3dba29176fdb28063be2c65ad0c7e41bdcbedd7e89691177bb",
+      "source": "https://github.com/BaratiLab/mechanical-engineering-skills/blob/119b1a946e2ea43784f5d045057b59757a1a7dd1/skills/cadsmith-text-to-cad/SKILL.md",
+      "license": "MIT"
+    },
+    "sources/barati/cadsmith-text-to-cad/references/agents.md": {
+      "sha256": "4c7aa5204187fe9de447b77fa456e6345e8408d0408ce2dc857034be9dec4cb4",
+      "source": "https://github.com/BaratiLab/mechanical-engineering-skills/blob/119b1a946e2ea43784f5d045057b59757a1a7dd1/skills/cadsmith-text-to-cad/references/agents.md",
+      "license": "MIT"
+    },
+    "sources/barati/dfm-review/guide.md": {
+      "sha256": "b25a66b13049480e491971894807081b21dfbc4a404b9d17c16601aa7127e68f",
+      "source": "https://github.com/BaratiLab/mechanical-engineering-skills/blob/119b1a946e2ea43784f5d045057b59757a1a7dd1/skills/dfm-review/SKILL.md",
+      "license": "MIT"
+    },
+    "sources/barati/dfm-review/references/process_select.md": {
+      "sha256": "58912220226733cc2eb18567bbf0a9ebde850136b7614a373b451b24bff493aa",
+      "source": "https://github.com/BaratiLab/mechanical-engineering-skills/blob/119b1a946e2ea43784f5d045057b59757a1a7dd1/skills/dfm-review/references/process_select.md",
+      "license": "MIT"
+    },
+    "sources/barati/dfm-review/references/rules.md": {
+      "sha256": "4eaad04454a048eb7e0e3dbc3520459649eaf2b52eed07e1159f25f424d39096",
+      "source": "https://github.com/BaratiLab/mechanical-engineering-skills/blob/119b1a946e2ea43784f5d045057b59757a1a7dd1/skills/dfm-review/references/rules.md",
+      "license": "MIT"
+    },
+    "sources/barati/tolerance-stackup/guide.md": {
+      "sha256": "044ad0f62f93c581626598e0363ee3b6f6cd6ee323fbd605603b880c1caf22a9",
+      "source": "https://github.com/BaratiLab/mechanical-engineering-skills/blob/119b1a946e2ea43784f5d045057b59757a1a7dd1/skills/tolerance-stackup/SKILL.md",
+      "license": "MIT"
+    },
+    "sources/agentcad/LICENSE": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/LICENSE",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/assemblies-and-mates/guide.md": {
+      "sha256": "aafd6b9a2ae3366808ed9fbaaa2ece1a5d4ea27136a51940f897419ebeb6705d",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/assemblies-and-mates/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/brackets-and-mounts/guide.md": {
+      "sha256": "37ffe08efda26af427eb3d645a7a382144a3fdce08556efcaee9c31e50e14915",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/brackets-and-mounts/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/design-specs/guide.md": {
+      "sha256": "8bb2df6a83e32a96158f4e1a4fb79813c56ac88641639ba39e324ff24ea28349",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/design-specs/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/enclosures/guide.md": {
+      "sha256": "8b97898be49aed293d073b51567ebb2be539ab349f28124d9028e60da3a4b89f",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/enclosures/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/fdm-design-rules/guide.md": {
+      "sha256": "2977cdd27ecd59323b3aad63a2d1e0ab832d953a24777b282c32ed8027ba3d0c",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/fdm-design-rules/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/fits-and-clearances/guide.md": {
+      "sha256": "8d8be426e447fac9f8539bbd2577d519b1646a4ae2cd10275d34e0118a6450c1",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/fits-and-clearances/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/holes/guide.md": {
+      "sha256": "8c451921f4ece0d2fba05e8fccd2242a24e1e6c4d8d2a0b0c550e65841404f39",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/holes/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/patterns/guide.md": {
+      "sha256": "46e327ff723b291a0a9c721c538ef7670d3462d8edf3be83eae9cfc7450d336c",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/patterns/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/ribs-bosses-draft/guide.md": {
+      "sha256": "ed3299377f53123be8fbefe3ad8fa073a6d66ae0e566a72ace8e590a57626460",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/ribs-bosses-draft/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/robust-parametrics/guide.md": {
+      "sha256": "96e649df0f5f0ce0e4d584c63f1f39c39265500dfba3f17896ff7d810612eafc",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/robust-parametrics/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/selectors-and-occt-failures/guide.md": {
+      "sha256": "520ba80b461e9cb1f88b28926c082fd1c69ffd27da17917d6be999d023d8ac0c",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/selectors-and-occt-failures/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/sheet-metal/guide.md": {
+      "sha256": "5069fa648ded7328a9e5a07bcd1f00782cbb7db0e1a5fbcf0da297056a770e19",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/sheet-metal/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/snap-fits/guide.md": {
+      "sha256": "a0a5bf55a669305a6d450e6c8694593ab4bb39677d92bffde80a00ad56221576",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/snap-fits/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/agentcad/threads-and-fasteners/guide.md": {
+      "sha256": "34f065677a23c2e60c9d33cb040692a82f0ed5b40043be5670b22e5f8d849361",
+      "source": "https://github.com/n3r/AgentCAD/blob/4b00aa503776eef9404bea9e489f3a244f423d3c/agentcad/skills/threads-and-fasteners/SKILL.md",
+      "license": "Apache-2.0"
+    },
+    "sources/bd/LICENSE": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "source": "https://files.pythonhosted.org/packages/7d/4b/2eadc5c20456b0ddff63c1b14444a7f2852ceb7956b578b521162a4e8149/bd_warehouse-0.4.0-py3-none-any.whl",
+      "license": "Apache-2.0"
+    },
+    "sources/bd/clearance_hole_sizes.csv": {
+      "sha256": "cfd1b513a3c82b7d83c2cd9a35ff282edc2e399840803dc513e09962c0bd4a68",
+      "source": "bd_warehouse 0.4.0 / bd_warehouse/data/clearance_hole_sizes.csv",
+      "license": "Apache-2.0"
+    },
+    "sources/bd/tap_hole_sizes.csv": {
+      "sha256": "8972b5b7484e0b708d6c73c13faaa9a58d4fee40b45104e5de6dffa856fa69a1",
+      "source": "bd_warehouse 0.4.0 / bd_warehouse/data/tap_hole_sizes.csv",
+      "license": "Apache-2.0"
+    },
+    "sources/bd/socket_head_cap_parameters.csv": {
+      "sha256": "3b98b4a4bc913ad25afdcef6d9937e2d45909deae8f0e5a68f800b1fc85579c6",
+      "source": "bd_warehouse 0.4.0 / bd_warehouse/data/socket_head_cap_parameters.csv",
+      "license": "Apache-2.0"
+    },
+    "sources/bd/plain_washer_parameters.csv": {
+      "sha256": "d40ece8029ec2c64723bd42490dcbf6bf11090d4ecf6c746779e520ecbd1fb55",
+      "source": "bd_warehouse 0.4.0 / bd_warehouse/data/plain_washer_parameters.csv",
+      "license": "Apache-2.0"
+    },
+    "sources/bd/single_row_deep_groove_ball_bearing_parameters.csv": {
+      "sha256": "56c8eb0360d6e5348643ac2a5e5fed69db3929d38f66a0e632530630af9a60fe",
+      "source": "bd_warehouse 0.4.0 / bd_warehouse/data/single_row_deep_groove_ball_bearing_parameters.csv",
+      "license": "Apache-2.0"
+    },
+    "sources/quarantine/0.4.0/countersunk_head_parameters.csv": {
+      "sha256": "6f4192c5459cf5625437b2a04fbe1801a8c7cf01a6a2fc316547d5d782210cd4",
+      "source": "bd_warehouse 0.4.0 / bd_warehouse/data/countersunk_head_parameters.csv",
+      "license": "Apache-2.0"
+    },
+    "sources/quarantine/git/countersunk_head_parameters.csv": {
+      "sha256": "0618b6a276cbe109f9115d26371bc4f143fea931e93f1d04dcdbaa99211e8d56",
+      "source": "https://github.com/build123d/bd_warehouse/blob/27da3e2a1c9377f7731a4931f0e45a2f0751b9ed/src/bd_warehouse/data/countersunk_head_parameters.csv",
+      "license": "Apache-2.0"
+    },
+    "sources/quarantine/0.4.0/hex_nut_parameters.csv": {
+      "sha256": "d43fb52182ea302af0ac9e9ce102c2743abb84060e8f90a16c0e42d90c0388ea",
+      "source": "bd_warehouse 0.4.0 / bd_warehouse/data/hex_nut_parameters.csv",
+      "license": "Apache-2.0"
+    },
+    "sources/quarantine/git/hex_nut_parameters.csv": {
+      "sha256": "1564c763a25eccb8e1ac992ab777355cfae88396ae8f96d18eab1a0b3117e56d",
+      "source": "https://github.com/build123d/bd_warehouse/blob/27da3e2a1c9377f7731a4931f0e45a2f0751b9ed/src/bd_warehouse/data/hex_nut_parameters.csv",
+      "license": "Apache-2.0"
+    }
+  }
+}

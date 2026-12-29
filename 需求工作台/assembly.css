@@ -1,0 +1,199 @@
+#stage #toolbar #tryAssembly{background:#f0f4ff;color:#344fba;font-weight:550;padding:5px 11px;min-height:31px;font-size:13px;white-space:nowrap;margin-right:4px}
+#stage #toolbar #tryAssembly:hover,#stage #toolbar #tryAssembly[aria-expanded=true]{background:#425bda;color:#fff}
+#stage.fit-open #quickEdit,#stage.fit-open #catalog,#stage.fit-open #dials,#stage.fit-open #surfaceNote,#stage.fit-open #pick,#stage.fit-open #partGrid{display:none!important}
+#testFit{position:absolute;left:50%;bottom:var(--dock-bottom,22px);z-index:6;transform:translateX(-50%);width:min(525px,calc(100% - 32px));padding:12px 17px 14px;
+         border:1px solid #dce3f4;border-radius:17px;box-shadow:0 6px 26px #2339690d;background:#fffffffa}
+#testFit .fit-head,#testFit .fit-slider{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#testFit select{color:#253351;padding:6px 28px 6px 7px;background-color:#f2f5fc;border:1px solid #ebeff8;font-weight:600;font-size:14px;max-width:72%;white-space:nowrap;text-overflow:ellipsis}
+#testFit button{font-size:13px;min-height:30px;flex:none}
+#testFit #closeFit{color:#4159be;padding-inline:5px;border:0;background:transparent}
+#testFit #closeFit:hover{background:#f4f6ff}
+#testFit .fit-slider{padding:8px 0}
+#testFit.stationary .fit-slider{display:none}
+#testFit #fitPlay{width:31px;height:31px;padding:0;background:#3f58d9;border-radius:50%;color:#fff;border:0}
+#fitPlay svg{height:15px;width:15px}
+#fitRange{flex:1;min-width:40px;width:auto;accent-color:#4660db;padding:0;height:26px;cursor:pointer}
+#fitPosition{font-variant-numeric:tabular-nums;font-size:13px;color:#354362;white-space:nowrap;text-align:right;min-width:110px}
+#fitText{display:flow-root;color:#586988;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#testFit.stationary #fitText{margin-top:8px}
+@container art (max-width:585px){
+ #stage:has(#tryAssembly:not([hidden])) #status{display:none}
+ #stage:has(#tryAssembly:not([hidden])) #toolbar button:is([data-a=plus],[data-a=minus]){display:none}
+ #stage #toolbar #tryAssembly{font-size:12px;padding:4px 8px}
+ #testFit{padding:10px 12px}
+ #fitPosition{min-width:85px;font-size:12px}
+ #testFit .fit-slider{gap:8px}
+}
+@container art (max-width:375px){
+ #stage:has(#tryAssembly:not([hidden])) #toolbar button[data-a=edges]{display:none}
+ #stage:has(#tryAssembly:not([hidden])) #toolbar select{max-width:58px}
+}
+#catalogList .reference-dimensions{color:#596b88;padding:10px 9px 14px;font-size:13px}
+#catalogList .reference-dimensions summary{cursor:pointer;font-weight:500}
+#catalogList .reference-dimensions p{line-height:1.6;font-size:13px;margin:7px 0}
+#stage #quickEdit .common-keys>.fixed-note{color:#526481;font-size:13px;text-align:left;line-height:1.5;align-self:center;margin:auto 10px;grid-column:span 3}
+.sample-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:10px;margin-top:16px}
+.sample-grid .example-item{display:flex;align-items:center;justify-content:flex-start;gap:13px;min-height:82px;height:auto;white-space:normal;text-align:left;color:#202e48;background:#f5f8ff;border:1px solid #e8eef9;border-radius:13px;padding:10px 12px}
+.sample-grid .example-item:hover,.sample-grid .example-item:focus-visible{border-color:#99aefa;background:#eef3ff}
+.sample-grid img{width:72px;height:56px;object-fit:contain}
+.sample-grid .example-item span{display:grid;gap:5px}
+.sample-grid b{font-size:15px;font-weight:600}
+.sample-grid small{color:#647593;font-size:12px;font-weight:400}
+.sample-row .sample-more{color:#617397;gap:3px;font-size:13px}
+.sample-row .take-sample img{object-fit:contain}
+#testFit #toggleGauge:not([hidden]){float:right;margin:7px 0 0 12px;font-size:12px;color:#107464;background:#e8f7f4;padding:5px 10px;border-radius:8px}
+#testFit #toggleGauge[aria-pressed=false]:not([hidden]){color:#435987;background:#edf1fc}
+#testFit #toggleGauge:not([hidden])~#fitText{padding:4px 0 1px;max-width:95%;min-height:30px}
+#testFit #toggleGauge[aria-pressed=true]:not([hidden])~#fitText::before{display:inline-block;content:'';width:7px;height:7px;background:#16a392;border-radius:50%;margin:0 6px 1px 1px}
+#testFit #toggleGauge:not([hidden]):hover{filter:brightness(.95)}
+#testFit #fitFocus:not([hidden]){float:right;color:#3250c3;background:#eff3ff;font-size:12px;border:0;border-radius:8px;min-height:27px;padding:5px 9px;margin-left:10px}
+#testFit #fitFocus:not([hidden])~#fitText{padding:5px 0;color:#3a5771;line-height:1.5}
+#testFit #fitFocus:not([hidden])~#fitText:before{content:"";display:inline-block;width:8px;height:8px;margin:0 7px 0 2px;background:#0b918a;border-radius:50%}
+
+/* The workpiece is the primary entry. The list remains available in small windows. */
+#jointHints{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#stage.fit-pending :is(#tryAssembly,#relatedJoints),body:has(#stage.fit-pending) .chat-joint{visibility:hidden}
+#stage:is(.fit-pending,.fit-open,:has(#quickEdit.one:not([hidden])):not(:has(#pick:not([hidden]))),:has(#catalog:not([hidden]),#partGrid:not([hidden]),#jointMenu:not([hidden]),#partNav.opened,#view.orbit-active,#handles .active)) #jointHints{visibility:hidden}
+.joint-point,.joint-point>i,.joint-point>button,.joint-point::before{position:absolute;left:0;top:0}
+.joint-point>i{display:block;height:1.5px;transform-origin:0 50%;background:#4360da}
+.joint-point:before{content:"";width:11px;height:11px;background:#3e58d7;border:2px solid white;border-radius:50%;z-index:2;transform:translate(-50%,-50%);box-shadow:0 1px 6px #2441a147}
+.joint-point>button,.chat-joint button,#partNav #relatedJoints{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:550;letter-spacing:0;font-size:13px;line-height:1.4;white-space:nowrap;min-height:34px;border-radius:10px;padding:6px 11px;color:#304dcc;background:white;border:1px solid #b9c7fa}
+.joint-point>button{pointer-events:auto;box-shadow:0 3px 12px #1d388213;max-width:182px}
+.joint-point>button span{overflow:hidden;text-overflow:ellipsis}
+.joint-point svg,.chat-joint svg,#partNav #relatedJoints svg,.joint-row svg{width:16px;height:16px;flex-shrink:0}
+#partNav #relatedJoints{width:100%;background:#f0f4ff;border:none;min-height:34px;padding:4px 0;font-size:13px;border-radius:9px}
+.chat-joint{display:flex;align-items:center;background:#f3f6ff;padding:10px 12px;color:#2f456d;gap:12px;justify-content:space-between;border-radius:12px;margin-top:9px;font-size:13px;line-height:1.6}
+.chat-joint>span{overflow-wrap:anywhere}.chat-joint button{flex:none;border-color:#d3dcfa;min-height:34px;padding:7px 10px}
+.joint-point>button:hover,.chat-joint button:hover,#partNav #relatedJoints:hover{background:#3e57da;color:white;border-color:#3e57da}
+#jointMenu{position:absolute;top:58px;right:15px;z-index:10;width:min(356px,calc(100% - 30px));display:flex;flex-direction:column;
+ max-height:min(468px,calc(100% - 82px));padding:8px;background:white;border-radius:16px;border:1px solid #dce3f4;box-shadow:0 8px 40px #23396922}
+#jointMenu.by-part{left:calc(var(--rail-space) + 17px);right:auto;top:50%;transform:translateY(-50%);width:min(350px,calc(100% - var(--rail-space) - 32px))}
+#jointMenu>div:first-child{flex:none;display:flex;align-items:center;justify-content:space-between;font-size:14px;padding:3px 4px 8px 10px;gap:8px}
+#jointMenu b{overflow-wrap:anywhere}
+#jointClose{border:none;background:transparent;padding:5px;min-width:32px;min-height:32px;border-radius:8px}
+#jointClose:hover{background:#f3f5fc}
+#jointRows{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:2px}
+#jointRows .joint-row{width:100%;min-height:44px;display:flex;justify-content:flex-start;gap:5px;border:0;border-radius:9px;background:white;flex:none;padding:9px 11px;font-size:13px;color:#3e58cc}
+#jointRows .joint-row strong{margin-right:auto;color:#253757;text-align:left;font-weight:500;overflow-wrap:anywhere;white-space:normal;line-height:1.6}
+#jointRows .joint-row span{white-space:nowrap}
+#jointRows .joint-row.relevant,#jointRows .joint-row[aria-current]{background:#f4f7ff}
+#jointRows .joint-row:hover{background:#eaf0ff}
+#jointRows .joint-row:focus-visible{outline-offset:-2px}
+#fitName{font-size:14px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+#stage.fit-open #fitText{font-size:13px}
+#fitText>span{display:block;color:#596c87}
+#testFit.stationary:has(#fitFocus:not([hidden])) #fitFocus{margin-top:8px}
+#testFit #fitPart,#testFit #closeFit{min-height:35px}
+#testFit:has(#fitFocus:not([hidden])) .fit-slider{padding-block:7px}
+#testFit #fitFocus:not([hidden]){font-size:13px;min-height:32px}
+#testFit .fit-head{gap:6px}
+#stage.fit-open #status{visibility:hidden}
+@container art (max-width:660px){
+ #partNav #relatedJoints{font-size:12px;gap:4px}
+ #jointMenu.by-part{top:60px;transform:none;left:10px;width:min(350px,calc(100% - 20px))}
+ .joint-point>button{font-size:12px;padding:6px 8px;max-width:155px}
+ #testFit select{font-size:13px;max-width:calc(100% - 76px)}
+}
+@container art (max-width:460px){
+ #stage #toolbar button#tryAssembly{max-width:84px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #stage:has(#tryAssembly:not([hidden])) #toolbar button[data-a=edges]{display:none}
+ #stage:has(#tryAssembly:not([hidden])) #partNav .part-toggle{max-width:calc(100cqw - 220px);min-width:72px}
+ #stage #toolbar select{max-width:53px}
+ #jointMenu{right:9px;top:50px;max-height:calc(100% - 62px)}
+ .joint-point>button{gap:3px;padding:5px 7px}
+ .joint-point>button svg{display:none}
+ #fitPosition{min-width:70px}
+ #testFit #fitText{font-size:12px}
+}
+@media(pointer:coarse){.joint-point>button,.chat-joint button,#partNav #relatedJoints,#testFit button{min-height:42px}}
+body:has(#libraryPanel:not([hidden])) .chat-joint{display:none}
+#stage #view.orbit-active{cursor:grabbing}
+#jointHints .joint-point[hidden]{display:none!important}
+/* The diagram uses the same view rectangle and part rail as design mode. */
+#stage.fit-open #partNav.opened{z-index:8}
+#testFit.exploded:not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:2px 16px;width:min(575px,calc(100% - 24px));padding:10px 16px 12px
+}
+#testFit.exploded .fit-head,#testFit.exploded .fit-slider{grid-column:1/-1}
+#testFit.exploded .fit-slider{padding:4px 0 1px}
+#testFit.exploded #fitPart{border-radius:8px;max-width:calc(100% - 68px);min-width:0}
+#testFit.exploded #fitText{grid-column:1;grid-row:3;line-height:1.45;padding:0;text-align:left;color:#526884;font-size:12px}
+#testFit.exploded #fitText::before{display:none}
+#testFit.exploded #fitFocus{grid-column:2;grid-row:3;float:none;margin:0;white-space:nowrap}
+#testFit.exploded #fitPosition{min-width:44px}
+#testFit.exploded #closeFit{padding-inline:11px;background:#ecf1fe;border-radius:9px}
+#testFit.exploded #closeFit:hover{background:#dfe7ff}
+#testFit.exploded #fitFocus[aria-pressed=true]{background:#415cd2;color:white}
+#jointDetail{
+  position:absolute;top:67px;right:16px;z-index:4;
+  width:clamp(124px,min(29cqw,32cqh),238px);aspect-ratio:1;
+  border:1px solid #ccd8ef;border-radius:18px;background:linear-gradient(145deg,#fff,#edf3fb);
+  overflow:hidden;box-shadow:0 6px 24px #2139651a;pointer-events:none
+}
+#jointDetail.on-left{left:var(--inset-left);right:auto}
+#jointDetail canvas{width:100%;display:block}
+#jointDetail button{position:absolute;right:5px;top:5px;border:0;background:#fffffff0;width:27px;min-height:27px;border-radius:50%;padding:4px;color:#465683;pointer-events:auto}
+#jointDetail button:hover{background:#e4eaff}
+#jointDetail button svg{width:16px;height:16px}
+@container art (max-height:480px) or (max-width:540px){
+ #testFit.exploded:not([hidden]){gap:2px 7px;padding:6px 11px}
+ #testFit.exploded .fit-slider{padding:0}
+ #testFit.exploded #fitPart{font-size:12px;max-width:calc(100% - 54px);padding-right:16px}
+ #testFit.exploded #fitFocus{font-size:12px;padding-inline:7px}
+ #jointDetail{top:57px;right:10px;max-width:clamp(96px,calc(100cqh - 185px),150px)}
+}
+#testFit #fitText .spec-trigger{
+  color:#394fc2;font:inherit;font-weight:600;min-height:26px;border:0;background:none;
+  padding:2px 6px;border-radius:6px;white-space:nowrap
+}
+#testFit #fitText .spec-trigger:hover,#testFit .spec-trigger[aria-expanded=true]{background:#e7edff}
+#testFit .joint-spec:not([hidden]){
+  display:grid;grid-column:1/-1;grid-template-columns:minmax(54px,auto) 1fr;
+  align-items:start;gap:5px 14px;padding:10px 4px 4px;margin-top:5px;
+  border-top:1px solid #e1e7f3;max-height:min(155px,26cqh);overflow:auto;
+  font-size:12.5px;line-height:1.55;color:#465d80;overflow-wrap:anywhere
+}
+#testFit .joint-spec b{max-width:12em;color:#263951;font-weight:600}
+#testFit .joint-spec span:last-child{color:#63748b}
+@container art (max-width:440px){#testFit .joint-spec b{max-width:6em}}
+#testFit.exploded .fit-head:has(#changeJoint){gap:6px}
+#testFit.exploded .fit-head:has(#changeJoint) :is(#fitPart,#fitName){
+  max-width:none;min-width:0;flex:1;text-overflow:ellipsis;white-space:nowrap;overflow:hidden
+}
+#testFit #changeJoint{padding:5px 10px;border-radius:9px;border:1px solid #ccd8ef;color:#354d9d;background:#fff}
+#testFit #changeJoint:hover,#testFit #changeJoint[aria-expanded=true]{background:#edf2ff}
+#jointChoice:not([hidden]){
+ display:flex;flex-wrap:wrap;align-items:flex-end;grid-column:1/-1;
+ gap:9px;padding-top:10px;margin-top:4px;border-top:1px solid #dde4f1;max-height:30cqh;overflow:auto
+}
+#jointChoice label:not([hidden]){flex:1;display:flex;flex-direction:column;gap:4px;min-width:78px;font-size:12px;color:#465778}
+#jointChoice label:first-child{flex:1.7;min-width:136px}
+#testFit #jointChoice select{max-width:100%;width:100%;font-size:13px;padding:7px 14px 7px 8px;min-height:34px;border-radius:8px}
+#testFit #jointChoice button{padding:6px 17px;min-height:34px;background:#4056ce;color:white;border-radius:9px;border:0}
+#jointChoice span{flex-basis:100%;color:#54698b;line-height:1.45;font-size:12px}
+@container art (max-width:480px){
+  #jointChoice:not([hidden]){gap:5px}
+  #testFit #changeJoint{font-size:12px;padding:4px 7px}
+  #testFit #jointChoice button{padding:5px 12px}
+  #jointChoice label:first-child{min-width:104px}
+}
+#jointError{grid-column:1/-1;font-size:12.5px;line-height:1.55;overflow:auto;max-height:15cqh;color:#88420d;background:#fff5e9;border-radius:8px;padding:6px 10px}
+/* More drawing space for a long fastener extracted towards the bottom of the view. */
+#testFit.fit-tight:has(.joint-spec:not([hidden]),#jointChoice:not([hidden])){padding-block:6px}
+#testFit.fit-tight:has(.joint-spec:not([hidden]),#jointChoice:not([hidden])) .fit-slider{display:none}
+#testFit.fit-tight:has(.joint-spec:not([hidden]),#jointChoice:not([hidden])) :is(#fitText,#fitFocus){grid-row:2}
+#testFit.fit-tight .joint-spec:not([hidden]){margin-top:0;padding-block:6px 0;gap:3px 10px}
+/* Leave room for the nut above the controls when the viewport is short. */
+@container art (max-height:680px){
+ #testFit.exploded:has(.joint-spec:not([hidden]),#jointChoice:not([hidden])) .fit-slider{display:none}
+ #testFit.exploded:has(.joint-spec:not([hidden]),#jointChoice:not([hidden])) :is(#fitText,#fitFocus){grid-row:2}
+ #testFit .joint-spec:not([hidden]){margin-top:0;padding-block:6px 0;gap:3px 10px}
+}
+@container art (max-height:430px){
+ #testFit.exploded:not([hidden]){padding:5px 9px;gap:3px 6px}
+ #testFit.exploded #fitText{font-size:11.5px}
+ #testFit.exploded :is(#fitPart,#fitFocus,#closeFit,#changeJoint){min-height:29px;height:29px}
+ #testFit.exploded .fit-slider{padding:0}
+ #testFit .joint-spec:not([hidden]){max-height:20cqh}
+}

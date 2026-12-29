@@ -1,0 +1,185 @@
+{
+  "revision": "1.3",
+  "flow": [
+    "route",
+    "join",
+    "measure",
+    "repair"
+  ],
+  "sources": {
+    "markus": {
+      "title": "IKEA MARKUS 装配图 · 座背、支撑与扶手",
+      "url": "https://www.ikea.com/de/en/assembly_instructions/markus-office-chair-vissle-light-grey__AA-251870-21-100.pdf"
+    },
+    "malm": {
+      "title": "IKEA MALM 装配图 · 板件定位与连接",
+      "url": "https://www.ikea.com/us/en/assembly_instructions/malm-bedside-table__AA-88740-14_pub.PDF"
+    },
+    "blum": {
+      "title": "Blum · 抽屉导向与装入",
+      "url": "https://www.blum.com/us/en/products/instructions/runners/"
+    },
+    "hinge": {
+      "title": "MISUMI · 转轴和铰链销的布置",
+      "url": "https://www.misumi-techcentral.com/tt/en/lca/2009/10/015-usage-examples-of-hinge-pins.html"
+    },
+    "joint": {
+      "title": "WOOD · 榫、槽与相配板件",
+      "url": "https://www.woodmagazine.com/woodworking-tips/techniques/joinery/basic-woodworking-joints"
+    },
+    "local": {
+      "title": "工作台 · 实体接触、配合和行程实测",
+      "module": "assembly_check.py"
+    },
+    "snap": {
+      "title": "AgentCAD · 卡扣、倒钩与解锁方向",
+      "module": "sources/agentcad/snap-fits/guide.md"
+    },
+    "onshape": {
+      "title": "Onshape · 多件间隙孔与末件攻丝",
+      "url": "https://cad.onshape.com/help/Content/PartStudio/hole.htm"
+    },
+    "hole": {
+      "title": "FreeCAD · 柱形与锥形沉孔预设",
+      "url": "https://github.com/FreeCAD/FreeCAD/tree/main/src/Mod/PartDesign/Resources/Hole"
+    },
+    "fastener": {
+      "title": "FreeCAD Fasteners · 螺母、螺钉与垫圈几何尺寸",
+      "url": "https://github.com/shaise/FreeCAD_FastenersWB/tree/1bf77f734d1b2caf7b78987c18bdf0f2da6df360/FsData"
+    },
+    "metric": {
+      "title": "过孔、攻丝底孔和紧固件公称尺寸 · 1.0",
+      "module": "connections/metric.json"
+    },
+    "bolts": {
+      "title": "Inventor · 紧固件与多层板件的孔型选择",
+      "url": "https://help.autodesk.com/cloudhelp/2025/ENU/Inventor-Help/files/GUID-6E1D4624-B605-4AB1-9DBA-E981495B4933.htm"
+    }
+  },
+  "cards": [
+    {
+      "id": "frame",
+      "name": "承托件与支架分开",
+      "pattern": "椅子|椅(?!套|垫|面|腿|背)|座椅|凳(?!面|脚|腿|板|垫)|立式.{0,6}架|(?:带|有|配|含)(?:一[个块只])?[^，。；]{0,5}(?:底座|横梁|立柱|靠背|独立支脚|支腿|横杆|层板|托板|支座)|(?:底座|立柱|支腿|支脚|侧板|层板|横梁|顶板|横杆|支座)(?:和|与|加|、|及|连|固定|配合)(?:底座|立柱|支腿|支脚|托板|侧板|顶板|横梁|支座)|凳子|工作台|课桌|桌子|书桌|餐桌|茶几|边桌|边几|置物架|落地架|凉衣架|晾衣架|推车|手推车|床架|沙发|梯子|画架|衣帽架|chair\\b|stool\\b|table\\b|bench\\b",
+      "refs": [
+        "markus",
+        "joint"
+      ],
+      "version": 2,
+      "status": "active"
+    },
+    {
+      "id": "case",
+      "name": "板件围合",
+      "pattern": "柜|橱|书架|层架|货架|鞋架|书橱|收纳架|架子|橱窗|cabinet|bookcase|shelving",
+      "refs": [
+        "malm",
+        "joint"
+      ],
+      "version": 1,
+      "status": "active"
+    },
+    {
+      "id": "glide",
+      "name": "导向与抽出",
+      "pattern": "抽屉|抽拉|推拉|滑盖|滑轨|滑块|滑动|伸缩|能抽出|drawer|slider|sliding",
+      "refs": [
+        "blum",
+        "malm"
+      ],
+      "version": 2,
+      "status": "active"
+    },
+    {
+      "id": "pivot",
+      "name": "转轴和孔",
+      "pattern": "铰链|转轴|转动|可转|旋转|折叠|能折|可折|折起来|折一下|折合|翻盖|翻转|铰接|转轮|能转|可以转|轮子|滚轮|滑轮|脚轮|合页|摇臂|hinge|pivot|rotat|foldable|wheel",
+      "refs": [
+        "hinge"
+      ],
+      "version": 1,
+      "status": "active"
+    },
+    {
+      "id": "adjust",
+      "name": "可改变相对位置",
+      "pattern": "调(?:节)?角度|调节倾角|可调(?:式|节)?|调整角度|调节角度|多档|调高低|升降|adjustable|调(?:节|整)?.{1,4}角度",
+      "refs": [
+        "hinge",
+        "joint"
+      ],
+      "version": 1,
+      "status": "active"
+    },
+    {
+      "id": "fit",
+      "name": "定位销与配套孔",
+      "pattern": "定位销|销钉|插销|轴孔|销孔|圆榫|插榫|榫头|插接|榫卯|定位孔|dowel|tenon",
+      "refs": [
+        "hinge",
+        "joint"
+      ],
+      "version": 1,
+      "status": "active"
+    },
+    {
+      "id": "snap",
+      "name": "卡扣与止退台肩",
+      "pattern": "卡扣|扣合|卡合|倒钩|搭扣|snap.?fit|snap.on",
+      "refs": [
+        "snap",
+        "local"
+      ],
+      "version": 1,
+      "status": "active"
+    },
+    {
+      "id": "rest",
+      "name": "允许提起的搁置",
+      "pattern": "搁置|托盘|可拿起|能拿起|放上去|直接拿|可以取下|直接取下|可取下|掀开|活动盖|盒盖|可提起|盖子|lid\\b",
+      "refs": [
+        "local"
+      ],
+      "version": 1,
+      "status": "active"
+    },
+    {
+      "id": "simple",
+      "name": "保留一体造型",
+      "pattern": "杯垫|隔热垫|垫片|垫圈|垫板|挡块|托块|夹片|杯子|挂钩|衣钩|笔筒|手机架|手机支架|平板支架|托盘|书挡|托架|挂架|coaster|washer|phone stand",
+      "refs": [
+        "local"
+      ],
+      "version": 1,
+      "status": "active"
+    },
+    {
+      "id": "mate",
+      "name": "固定接头与局部选型",
+      "pattern": "装配|分件|分体|固定件|连接|部件|零件|组装|扶手|拼装|配件|assembly|assemble",
+      "refs": [
+        "joint",
+        "bolts",
+        "onshape",
+        "local"
+      ],
+      "version": 2,
+      "status": "active"
+    },
+    {
+      "id": "hardware",
+      "name": "选紧固件与两侧孔型",
+      "pattern": "螺栓|螺丝|螺母|螺帽|螺钉|螺纹孔|攻丝|过孔|间隙孔|沉头|柱沉孔|沉孔|铆钉|铆接|长圆孔|腰形孔|通栓|[MmＭ]\\s*\\d+(?!\\w)|bolt\\b|nut\\b|screw|counterbore|counters[ui]nk|rivet",
+      "refs": [
+        "metric",
+        "fastener",
+        "hole",
+        "onshape",
+        "bolts",
+        "local"
+      ],
+      "version": 1,
+      "status": "active"
+    }
+  ]
+}

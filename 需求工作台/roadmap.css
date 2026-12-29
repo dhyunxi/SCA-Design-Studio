@@ -1,0 +1,93 @@
+/* Shared findings, model and next-step strip */
+#workspace{container-type:inline-size;container-name:work}
+body.tuning #roadPanel,#stage[hidden]+#roadPanel,button.compact-plan{display:none}
+#roadPanel{border-top:1px solid var(--line);padding:13px clamp(14px,3.3cqw,29px) 19px;flex:0 0 auto;background:#fff;max-height:43%;overflow:auto;scrollbar-width:thin}
+#roadPanel button{white-space:nowrap;line-height:1.5}
+.road-top,.road-actions,.road-track,.road-track span,.road-wait,.road-choice>div{display:flex;align-items:center}
+.road-top,.road-now,.road-choice{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.road-track{gap:9px;flex-wrap:wrap;color:#6a7b93;min-width:0;font-size:12px}
+.road-track span{gap:6px;white-space:nowrap}
+.road-track em{height:1px;background:#d6dfec;width:clamp(10px,2.3cqw,40px)}
+.road-track .done{color:#21725f}
+.road-track .here{color:#234bcc;font-weight:600}
+.road-track i{font:600 11px/1 Arial;display:grid;place-items:center;width:19px;height:19px;background:#f0f3f8;border-radius:50%}
+.road-track i svg{width:13px;height:13px;stroke-width:2.6}
+.road-track .done i{background:#e6f6f0}
+.road-track .here i{background:#ebefff}
+.road-link,.compact-plan{color:#2b50d2;font-weight:500;padding:3px 7px;font-size:13px;min-height:28px}
+.road-link:hover,.compact-plan:hover{background:#eff3ff}
+.road-wait{gap:6px;color:#697d9b}
+.road-now{padding:11px 0 0;gap:16px;line-height:1.55}
+.road-copy{min-width:0;flex:1}
+.road-copy b{font-size:15px;color:#192f50;overflow-wrap:anywhere}
+.road-copy p,.road-choice p{font-size:13px;color:#576b86;margin:3px 0 0;line-height:1.6;overflow-wrap:anywhere}
+.road-now.stop b,.road-now.review b,.road-now.unknown b,.road-state.bad{color:#9c4810}
+.road-state.bad .dot{background:#d66926}
+.road-actions,.road-choice>div{gap:8px;flex-wrap:wrap}
+.road-actions .outline{background:#fff}
+.road-actions .primary{padding:8px 13px}
+.road-plain{font-size:14px;line-height:1.8;color:#506584}
+.road-plain .spin{display:inline-block;margin-right:9px}
+.road-plan{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.road-list{display:flex;gap:6px;flex-wrap:wrap}
+#roadPanel .road-list button{font-size:12px;text-align:left;white-space:normal;justify-content:flex-start;padding:5px 9px 5px 7px;min-height:31px;color:#495d7d;background:#f4f6fb}
+.road-list button span{font:600 11px/1 Arial;color:#7988a3}
+#roadPanel .road-list button.active{color:#284fc7;background:#edf2ff;border:1px solid #c8d6ff}
+.road-choice{padding:9px 0 0;gap:10px}
+.road-choice p{flex:1}
+.road-history>div{margin:10px 0;padding:2px 0 2px 13px;border-left:2px solid #dbe4f7;line-height:1.65}
+.road-history p{margin:3px 0 0;font-size:13px}
+.road-history button.link,.live-problem button.link,#pv-conflict .link{padding:2px 0;min-height:24px;font-size:12px}
+.live-problem,#pv-conflict{background:#fff7ee;padding:12px 15px;color:#91440d;border:1px solid #fae5cd;border-radius:11px;line-height:1.58;font-size:13px;overflow-wrap:anywhere}
+.live-problem{margin:10px 0 13px}
+.live-problem p,#pv-conflict p{margin:3px 0;color:#794b28;font-size:13px;line-height:1.55}
+.live-problem b{font-size:14px}
+.live-problem button+button{margin-left:18px}
+.past-failure summary{color:#687d98;font-size:13px}
+.is-chat .saved-brief{margin-top:7px}
+#pv-conflict{padding:9px 12px;margin-bottom:9px;max-height:21vh;overflow:auto;scrollbar-width:thin}
+#pv-conflict>div{display:flex;align-items:center;justify-content:space-between;gap:6px;line-height:1.45}
+#pv-conflict>div button{white-space:nowrap}
+#pv-conflict small{display:block;line-height:1.5;color:inherit;font-size:12px}
+#pv-conflict.level-review,#pv-conflict.level-probe,#pv-conflict.level-unknown{background:#f1f6ff;color:#315077;border-color:#e3ecfe}
+#pv-conflict:not(.level-stop) p{color:inherit}
+#pv-conflict.level-stop{border-left:3px solid #d6742b}
+#pv-conflict p:last-child{margin-bottom:0}
+#pv-conflict .link{color:#234dc7}
+.pv-options button.restored{background:#f1faf6;border-color:#c8e8d9;color:#146548}
+.pv-options button.restored span,.pv-options button.restored small{color:#286b54}
+.pv-options button.restored:hover,.pv-options button.restored.seeing{box-shadow:0 0 0 1px #36a177;border-color:#36a177}
+.pv-wait{font-size:13px;color:#566e8b;margin:14px 0}
+body.tuning #thread footer{padding-top:10px}
+#guide{pointer-events:none;max-width:98%;overflow:hidden;text-overflow:ellipsis}
+#status b,#status p,#guide{width:fit-content;background:#f5f8fcef;border-radius:4px}
+#status p{font-size:12px}
+.chat-focus button.compact-plan{display:inline-flex}
+@container work (max-width:690px){
+ .road-now,.road-choice{align-items:flex-start;flex-direction:column;gap:9px}
+ .road-top{gap:3px}
+ .road-track{gap:5px;font-size:11px}
+ .road-track span{gap:4px}
+ .road-actions{width:100%;justify-content:flex-end}
+ #roadPanel{padding:10px 15px 14px}
+ .road-link{padding-right:1px;font-size:12px}
+}
+@container work (max-width:475px){
+ .road-track em,.road-track span:not(.here):last-child{display:none}
+ .road-track{gap:9px}
+ #roadPanel .road-actions button{padding:6px 9px;font-size:12px}
+ .road-top{flex-wrap:wrap}
+ #status{left:12px;top:12px;max-width:64%}
+ #status p{font-size:11px}
+}
+@media(max-width:850px){button.compact-plan{display:inline-flex;padding:0;min-height:24px;font-size:12px}}
+@media(max-height:760px){
+ #roadPanel{padding-block:7px 11px}
+ .road-now{padding-top:4px;gap:8px}
+ #pv-conflict{padding:6px 10px;font-size:12px;margin-bottom:5px}
+ #pv-conflict p{font-size:12px;margin-block:1px}
+ #pv-conflict small{font-size:11px}
+ #guide{bottom:6px}
+ #toolbar{bottom:29px}
+}
+

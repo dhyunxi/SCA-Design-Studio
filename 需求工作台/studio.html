@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="workbench.css"><link rel="stylesheet" href="harness.css"><link rel="stylesheet" href="trial.css">
+<link rel="stylesheet" href="roadmap.css"><link rel="stylesheet" href="surface.css"><link rel="stylesheet" href="partbar.css"><link rel="stylesheet" href="conversations.css">
+<link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="assembly.css">
+<link rel="stylesheet" href="provider.css">
+<title>SCA 设计工作台 · 自配版 1.17.0</title>
+</head>
+<body>
+<div id="shelfShade" hidden></div>
+<aside id="designShelf" aria-label="工作区与对话" hidden>
+  <div class="shelf-brand">
+    <img src="logo.svg" alt=""><strong>SCA</strong><span>设计工作台</span>
+    <button class="shelf-icon" data-shelf="toggle" title="收起侧栏  Ctrl+B" aria-label="收起侧栏"><i data-i="panel"></i></button>
+  </div>
+  <div class="shelf-tools">
+    <button data-a="new" id="shelfNew" aria-label="新对话"><i data-i="compose"></i>新对话</button>
+    <label class="shelf-search"><i data-i="search"></i><input id="searchProject" type="search" placeholder="搜索对话" aria-label="搜索标题、对话内容、模型或工作区" maxlength="180" autocomplete="off" spellcheck="false"><kbd>Ctrl K</kbd></label>
+  </div>
+  <div class="shelf-caption">
+    <span id="shelfHeading">工作区</span>
+    <button class="shelf-icon" id="addGroup" data-shelf="create" aria-label="新建工作区" title="新建工作区"><i data-i="folderPlus"></i></button>
+  </div>
+  <div id="shelfGroups"></div>
+  <button id="archivedThreads" data-shelf="archiveView" hidden></button>
+  <div id="shelfDivider" role="separator" aria-label="调整侧栏宽度" title="拖动调整宽度，双击恢复" aria-orientation="vertical" tabindex="0"></div>
+</aside>
+<header>
+  <button id="showShelf" data-shelf="toggle" aria-label="展开侧栏" aria-controls="designShelf" title="展开侧栏  Ctrl+B"><i data-i="panel"></i></button>
+  <div class="brand"><img src="logo.svg" alt=""><b>SCA</b><span>设计工作台</span></div>
+  <div class="conversation-path">
+    <button id="groupCrumb" data-shelf="reveal" title="在侧栏中定位当前对话"></button>
+    <i data-i="right"></i>
+    <button id="projects" data-shelf="renameCurrent" title="重命名对话"><span id="title">新对话</span><i data-i="edit"></i></button>
+  </div>
+  <button class="outline" id="newWhenClosed" data-a="new" aria-label="新对话"><i data-i="plus"></i><span>新对话</span></button>
+  <div class="grow"></div>
+  <button id="compactProvider" data-a="providers" title="模型与供应商设置" aria-label="设置模型与供应商"><i data-i="sliders"></i><span>模型设置</span></button>
+  <button id="knowledge" data-a="knowledge"><i data-i="book"></i>资料与决定</button>
+  <button data-a="history" id="history"><i data-i="clock"></i>版本</button>
+  <button class="primary" data-a="export" id="export"><i data-i="export"></i>导出</button>
+</header>
+<main>
+  <aside id="thread">
+    <div class="nav-line">
+      <nav aria-label="当前设计">
+        <button data-tab="talk"><i data-i="msg"></i>对话</button>
+        <button data-tab="check" title="查看尺寸、依据和核验记录"><i data-i="verify"></i>核对</button>
+      </nav>
+      <div class="nav-actions"><button data-a="layout" id="showWork" class="quiet" title="显示模型与文件" aria-label="显示模型与文件"><i data-i="layout"></i></button>
+      <button data-shelf="search" class="quiet switch-conversations" title="搜索对话与设计" aria-label="搜索对话与设计"><i data-i="search"></i></button></div>
+    </div>
+    <div id="body"></div>
+    <button id="jumpNewest" data-a="newest" class="jump" hidden><i data-i="down"></i>回到最新</button>
+    <footer id="foot"></footer>
+    <div id="engine"><button id="providerTrigger" data-a="providers" aria-haspopup="dialog" title="设置模型与供应商"><span class="dot wait"></span><b>DeepSeek Flash</b><span id="account">模型设置</span><i data-i="down"></i></button>
+      <button id="flowMode" data-a="flowSettings" title="回复与进度显示"><i data-i="tune"></i><span id="flowLabel">跟随回复</span></button>
+    </div>
+      <div id="startingPoints"></div>
+  </aside>
+  <div id="divider" role="separator" aria-label="调整对话区宽度" aria-orientation="vertical" tabindex="0"></div>
+  <section id="workspace">
+    <div class="nav-line work-head">
+      <div class="work-tabs">
+        <button data-a="modelView" id="modelView" class="active"><i data-i="cube"></i>模型</button>
+        <button data-a="library" id="library"><i data-i="folder"></i>文件<span id="fileTotal"></span></button>
+      </div>
+      <div id="workLabel"></div><div class="grow"></div>
+      <div id="artActions"></div>
+      <div id="galleryNav" hidden></div>
+      <button class="quiet" data-a="layout" title="切换专注对话或分栏" aria-label="切换专注对话或分栏"><i data-i="layout"></i></button>
+    </div>
+    <section id="stage">
+      <div id="trial-space" hidden></div>
+      <canvas id="view" aria-label="当前 STEP 的三维模型"></canvas>
+      <div id="dials" hidden>
+        <svg id="measureLine" aria-hidden="true"></svg>
+        <div id="handles"></div><div id="magnify" hidden></div>
+      </div>
+      <nav id="partNav" aria-label="按部件调整" hidden></nav>
+      <div id="partGrid" hidden></div>
+      <div id="quickEdit" hidden></div>
+      <div id="catalog" hidden></div>
+      <div id="surfaceNote" role="status" hidden></div>
+      <div id="status"></div><div id="viewActions"></div>
+      <div id="empty" hidden></div><div id="firstLook" hidden></div>
+      <div id="pick" hidden></div>
+      <div id="jointHints" hidden></div>
+      <section id="jointMenu" aria-label="查看连接与动作" hidden>
+        <div><b id="jointHeading"></b><button type="button" id="jointClose" aria-label="收起连接列表"><i data-i="x"></i></button></div>
+        <div id="jointRows"></div>
+      </section>
+      <aside id="jointDetail" hidden><canvas aria-label="放大的接口细节"></canvas><button id="closeDetail" type="button" aria-label="关闭局部放大"><i data-i="x"></i></button></aside>
+      <section id="testFit" aria-label="试装与净空" hidden>
+        <div class="fit-head"><strong id="fitName" hidden></strong><select id="fitPart" aria-label="查看部件或试放范围"></select><button id="closeFit" type="button">回到设计</button></div>
+        <div class="fit-slider">
+          <button id="fitPlay" type="button" aria-label="播放装配动作"></button>
+          <input type="range" min="0" max="1000" value="0" step="1" id="fitRange" aria-label="移动进度">
+          <output id="fitPosition" for="fitRange"></output>
+        </div>
+        <button id="toggleGauge" aria-pressed="true" hidden>隐藏试放范围</button>
+        <button id="fitFocus" type="button" hidden>看整件</button>
+        <div id="fitText" role="status"></div>
+      </section>
+      <div id="toolbar">
+        <button type="button" id="tryAssembly" aria-expanded="false" aria-controls="testFit" hidden>试装</button>
+        <select id="orientation" aria-label="视图" title="按住任意一点拖动，围绕它旋转。滚轮缩放，右键平移。"><option value="iso">轴测</option><option value="top">俯视</option><option value="front">前视</option><option value="right">右视</option><option value="custom" disabled>自由</option></select>
+        <span></span><button data-a="minus" title="缩小"><i data-i="minus"></i></button>
+        <button data-a="fit" title="适合视窗"><i data-i="fit"></i></button><button data-a="plus" title="放大"><i data-i="plus"></i></button>
+        <span></span><button data-a="edges" title="显示或隐藏轮廓" class="active"><i data-i="cube"></i></button>
+      </div>
+      <div id="guide">按住一点旋转 · 滚轮在此缩放 · 右键平移</div>
+    </section>
+    <section id="roadPanel" aria-label="当前进度与下一步" hidden></section>
+    <section id="libraryPanel" aria-label="项目文件" hidden>
+      <div id="fileContainer"></div>
+      <div id="reference3d" hidden>
+        <canvas id="readView" aria-label="只读参考模型"></canvas>
+        <div class="ref-controls">
+          <select id="readAngle" aria-label="参考件视图"><option value="iso">轴测</option><option value="top">俯视</option><option value="front">前视</option><option value="right">右视</option><option value="custom" disabled>自由</option></select>
+          <button data-a="fitRef" title="适合视窗"><i data-i="fit"></i></button><span id="refLabel">只读预览</span>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+<dialog id="providerDialog" aria-labelledby="providerTitle"></dialog>
+<div id="shelfPopup" role="dialog" hidden></div>
+<div id="overlay" hidden><section role="dialog" aria-modal="true"></section></div>
+<div id="dropZone" hidden><div><i data-i="clip"></i><b>松开添加到当前对话</b><span>图片、文档、表格、STEP 参考件 · 发送前可检查或移除</span></div></div>
+<div role="status" id="toast" hidden></div>
+<input id="file" type="file" hidden multiple accept=".txt,.csv,.md,.docx,.pdf,.json,.step,.stp,.png,.jpg,.jpeg,.webp">
+<script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script><script src="cursor-orbit.js"></script>
+<script src="findings.js"></script><script src="roadmap.js"></script>
+<script src="viewer.js"></script><script src="workbench.js"></script><script src="files.js"></script>
+<script src="harness.js"></script><script src="preview-view.js"></script><script src="trial.js"></script><script src="motion.js"></script><script src="speech.js"></script><script src="partbar.js"></script><script src="explode.js"></script><script src="joint-actions.js"></script><script src="assembly.js"></script><script src="surface.js"></script><script src="conversations.js"></script><script src="gallery.js"></script><script src="provider.js"></script><script src="studio.js"></script>
+</body></html>

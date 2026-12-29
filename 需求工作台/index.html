@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCA 设计工作台</title>
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header>
+ <div class="brand"><img src="logo.svg" alt=""><b>SCA</b><span>设计工作台</span></div>
+ <nav class="models" aria-label="切换设计案例"><button data-part="flange"><i data-i="flange"></i>八孔法兰</button><button data-part="stand"><i data-i="phone"></i>手机支架</button></nav>
+ <div class="tools">
+ <button data-do="undo" class="icon" aria-label="撤销" title="撤销（Ctrl Z）"><i data-i="undo"></i></button>
+ <button data-do="redo" class="icon" aria-label="重做" title="重做（Ctrl Y）"><i data-i="redo"></i></button>
+ <span class="separator"></span>
+ <button data-do="history" class="plain" title="本机版本记录"><i data-i="history"></i><span>版本</span></button>
+ <button data-do="export" class="primary" title="导出 STEP 或设计记录"><i data-i="download"></i>导出</button>
+ </div>
+</header>
+<main>
+ <section id="workspace">
+   <div id="render"><canvas id="cad" aria-label="可旋转的模型预览"></canvas><canvas id="flat" hidden></canvas></div>
+   <svg id="connectors" aria-hidden="true"></svg><div id="labels"></div>
+   <div class="stamp"><div class="stamp-line"><div class="tiny-dot"></div><strong id="status"></strong><span class="unit">mm</span></div>
+   <div id="detail"></div></div>
+   <div class="viewcmd"><button data-do="compare" class="outlined"><i data-i="compare"></i><span>对比</span></button></div>
+   <div class="viewport-bottom">
+    <div id="camTools">
+     <button class="camera" data-do="orient" aria-haspopup="true"><i data-i="cube"></i><span id="viewTitle">轴测</span><i data-i="down"></i></button>
+     <span class="separator"></span>
+     <button class="icon" data-do="minus" aria-label="缩小" title="缩小"><i data-i="minus"></i></button>
+     <button class="icon" data-do="fit" title="适合视窗" aria-label="适合视窗"><i data-i="fit"></i></button>
+     <button class="icon" data-do="plus" aria-label="放大" title="放大"><i data-i="plus"></i></button>
+     <span class="separator"></span>
+     <button class="icon" data-do="dims" aria-label="尺寸标注" title="显示或隐藏尺寸"><i data-i="ruler"></i></button>
+    </div>
+    <div class="hint"><i data-i="mouse"></i><span id="hintText">围绕按下处旋转 · 滚轮缩放 · 点选部位</span></div>
+   </div>
+   <div class="gizmo"><svg id="axis" viewBox="-47 -47 94 94" aria-hidden="true"></svg></div>
+   <div id="views" hidden></div>
+   <div id="compare" hidden></div>
+ </section>
+ <aside>
+  <div class="tabs"><button data-tab="model"><i data-i="sliders"></i>模型</button><button data-tab="idea"><i data-i="message"></i>说需求</button><button data-tab="docs"><i data-i="file"></i>给资料</button></div>
+  <div id="steps"></div>
+  <div class="content" id="panel"></div>
+  <div class="foot" id="foot"></div>
+ </aside>
+</main>
+<div id="overlay" hidden></div>
+<div id="toast" role="status" hidden></div>
+<input id="upload" type="file" hidden accept=".txt,.csv,.md,.json,.pdf,.docx">
+<script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script><script src="cursor-orbit.js"></script>
+<script src="engine.js"></script><script src="scene.js"></script><script src="app.js"></script>
+</body></html>

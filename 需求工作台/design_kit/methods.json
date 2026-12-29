@@ -1,0 +1,227 @@
+{
+  "build": {
+    "title": "由什么尺寸控制形状",
+    "when": "要从要求走到可改的实体",
+    "use": "等截面从闭合轮廓拉伸，轴对称件从母线旋转，沿路径或跨截面变化的形体比较扫掠和放样。板件可以先建基体，再切功能特征。让用户会改的尺寸直接驱动这些步骤。",
+    "avoid": "把几个相似块拼成轮廓，改尺寸时可能错位。末尾修饰不要反过来决定定位。",
+    "check": "改变一个主尺寸，检查轮廓、关联特征和应保留的接口。",
+    "source": [
+      "sca:discipline/mechanical-modeling",
+      "sca:discipline/feature-ordering",
+      "agentcad:robust-parametrics"
+    ]
+  },
+  "surface": {
+    "title": "只看造型，先判断比例",
+    "when": "要轮廓、外观或握持感的初步方向",
+    "use": "以主轮廓和少量关键截面控制长宽厚、收放与转折。先看正侧两向和一个斜视轮廓，给一个最值得调整的地方。",
+    "avoid": "不要凭外观请求额外设计内腔、紧固件、分件、工艺或人体尺寸问卷。",
+    "check": "两个视向能看出比例差别。手感仍要由使用者判断。",
+    "source": [
+      "sca:domains/curve-surface-editing",
+      "sca:discipline/mechanical-modeling"
+    ]
+  },
+  "assembly": {
+    "title": "哪些东西要能分开",
+    "when": "需要独立购买、更换、装配或运动",
+    "use": "按独立实物分件，每对接口共用基准与配合参数。区分允许的运动、安装时的运动和固定后的约束。",
+    "avoid": "把需要拆换的零件布尔并合，或为消除所有自由度而锁死工作运动。",
+    "check": "分别检查零件身份、就位和拆装过程。缺少运动检查须注明。",
+    "source": [
+      "sca:discipline/assembly-positioning",
+      "sca:workflows/assembly-product-build",
+      "agentcad:assemblies-and-mates"
+    ]
+  },
+  "opening": {
+    "title": "经常打开，怎样留住零件",
+    "when": "要重复开启、检查、操作或清洁",
+    "use": "先看开向与周围空间。频繁免工具操作可比较翻盖配可手动释放的扣件和带止脱的滑盖。让手指能接近释放点，活动件有去处。",
+    "avoid": "直接给盖板打螺丝孔可能违背免工具要求。全周封闭的扣边也可能没有解锁入口。",
+    "check": "从关闭到打开再合上，逐步核对释放、扫过空间、检修入口和零件防脱。",
+    "source": [
+      "agentcad:enclosures",
+      "agentcad:snap-fits",
+      "https://build.openflexure.org/openflexure-microscope/master/manual_microscope/actuator_assembly.html"
+    ]
+  },
+  "service": {
+    "title": "只换损坏部分，其他留在原位",
+    "when": "维修、清洗或取出耗材",
+    "use": "先说清留下、取走和暂时移开的对象，再倒推可触及的锁点与退出方向。反复取下的对象要能复位。",
+    "avoid": "最终位置放得下，过程中可能必须拆掉用户要求保留的件。",
+    "check": "按实际顺序检查手或工具进出、离开路径和复装后的定位。",
+    "source": [
+      "sca:discipline/assembly-positioning",
+      "https://build.openflexure.org/openflexure-microscope/master/manual_microscope/actuator_assembly.html",
+      "https://arxiv.org/abs/2610.26861"
+    ]
+  },
+  "reference": {
+    "title": "已有实物决定接口",
+    "when": "按旧件、实物、图纸或已有设计配套",
+    "use": "先识别不能动的对象。找到与连接方式相符的基准、孔系、截面或接触面。缺依据时优先请对方给一张带尺度的接口照片、图纸或可量模型。",
+    "avoid": "照片不一定能看清背面和深度。通用建议不能覆盖图上明示尺寸。",
+    "check": "关键值逐项对应原件或原图。未知值仍保留为未知。",
+    "source": [
+      "sca:discipline/requirement-and-cad-brief",
+      "sca:domains/drawing-inspection-evidence",
+      "sca:domains/step-inspection"
+    ]
+  },
+  "datum": {
+    "title": "从哪一个面或轴开始量",
+    "when": "有方向、对称、装配或多步操作",
+    "use": "优先采用用户指定的坐标系。否则从功能接触面、对称轴或安装面选基准，明确正方向与进入面，局部尺寸转到同一坐标系。",
+    "avoid": "几何中心并不一定是用户的装配基准。默认轴向和给定朝向可能相反。",
+    "check": "用同一基准复测位置、轴向和装入侧，移动非基准表面时检查定位是否仍成立。",
+    "source": [
+      "sca:discipline/datums-and-coordinate-systems",
+      "sca:discipline/mechanical-modeling"
+    ]
+  },
+  "mount": {
+    "title": "怎么可靠地装在一起",
+    "when": "需要固定、支承或对准",
+    "use": "分开考虑承托、定位和夹紧。先选支承面和力传递路径，按是否常拆比较夹持、螺接与一体化，再标明工具从哪里进入。",
+    "avoid": "紧固不自动保证同轴。位置受限时螺钉头或扳手可能进不去。",
+    "check": "查接触面、支承方向、孔轴关系、压紧覆盖与安装空间。",
+    "source": [
+      "agentcad:brackets-and-mounts",
+      "sca:discipline/assembly-positioning",
+      "https://ntrs.nasa.gov/citations/19900009424"
+    ]
+  },
+  "fit": {
+    "title": "配合要限制什么，允许什么",
+    "when": "两个件要一起工作或互相配套",
+    "use": "明确哪些方向能动、哪些要固定，再确定基准和名义尺寸。需要精度时单列工艺、公差与两端的极限组合。",
+    "avoid": "名义值相等不能说明能装，也不能证明没有松动。",
+    "check": "比较最紧、最松和偏心状态。没有公差依据时只报告名义几何。",
+    "source": [
+      "agentcad:fits-and-clearances",
+      "barati:tolerance-stackup",
+      "sca:discipline/assembly-positioning"
+    ]
+  },
+  "hole": {
+    "title": "一个孔在连接里承担什么作用",
+    "when": "穿过、定位、锁紧或埋下头部",
+    "use": "先区分光孔、攻丝底孔、定位孔，再看头部是圆柱沉孔还是锥形沉头。孔轴由同一基准控制。圆柱沉孔直径等于头径加两倍单边余量，深度为头高加下沉量，另有垫片须单列。",
+    "avoid": "螺纹公称直径、底孔和普通通孔不可混用。若要求留肩，不能挖穿台阶。",
+    "check": "从进入面检查孔数、各段直径与深度、同轴、贯通或孔底和剩余台肩。",
+    "source": [
+      "agentcad:holes",
+      "agentcad:threads-and-fasteners",
+      "sca:discipline/geometric-validation"
+    ]
+  },
+  "thread": {
+    "title": "螺纹究竟要表达什么",
+    "when": "已有螺纹件、攻丝或要求螺纹造型",
+    "use": "先区分哪一件穿过、哪一件啮合。确定牙距、有效深度和孔底余量，决定只注明规格、做底孔，还是显式建出牙型。",
+    "avoid": "底孔不等同于已攻好螺纹。不能只凭公称直径认定材料、螺距、紧固强度。",
+    "check": "把底孔、标注与真实牙型分开核对，检查可用啮合段和进入路径。",
+    "source": [
+      "agentcad:threads-and-fasteners",
+      "sca:discipline/manufacturing-boundaries",
+      "https://ntrs.nasa.gov/citations/19900009424"
+    ]
+  },
+  "bearing": {
+    "title": "把轴承外形和座孔分开定",
+    "when": "要用标准轴承或围绕它建支座",
+    "use": "按完整型号查内径、外径和宽度。先预留参数化包络，把座孔、轴肩和轴向保持分开。结合哪一圈随载荷旋转、装拆和工艺再定配合。",
+    "avoid": "标称外径不能直接充当最终座孔。不能从基础代号推断所有带后缀的型号。",
+    "check": "核对内外圈各自支承、同轴、轴向位置和取出空间。缺工况时暂不锁定配合。",
+    "source": [
+      "sca:domains/standard-parts",
+      "agentcad:fits-and-clearances",
+      "barati:tolerance-stackup"
+    ]
+  },
+  "array": {
+    "title": "重复特征由什么共同驱动",
+    "when": "对称、等距或排布多个相同特征",
+    "use": "把数量、间距或节圆与基准作为共享输入。成对对称时由中心与半间距得到两位置，同轴多段随同一位置更新。",
+    "avoid": "复制绝对坐标会使改动脱节。一个孔的多段圆柱面不能算多个孔。",
+    "check": "改一次间距或数量，检查总数、首末位置、边距与例外成员。",
+    "source": [
+      "sca:discipline/feature-ordering",
+      "agentcad:patterns"
+    ]
+  },
+  "slide": {
+    "title": "想抽出来，入口在哪里",
+    "when": "滑入、抽出、导向、限位",
+    "use": "先定滑入轴和入口。只导向可比较直槽，要限制侧向脱出可比较包边或燕尾。槽与滑块共用截面和基准，止挡要有装入和释放办法。",
+    "avoid": "槽两端封死时即使就位也装不进去。斜面法向间隙与横向宽度差不同。",
+    "check": "查入口外的容纳空间、沿程净空、止挡和逆向退出。若只看了几个截面须明确。",
+    "source": [
+      "https://github.com/BelfrySCAD/BOSL2/wiki/joiners.scad#module-dovetail",
+      "agentcad:fits-and-clearances",
+      "sca:discipline/assembly-positioning"
+    ]
+  },
+  "snap": {
+    "title": "卡得住，也要能解开",
+    "when": "免工具扣合或弹性保持",
+    "use": "画出进入斜面、倒扣、弹性臂和让位空间。要反复开启时安排能触及的解锁位置。材料与成形方向影响是否适用。",
+    "avoid": "几何干涉不等于卡扣可用。没有材料和变形信息不能保证寿命。",
+    "check": "核对进入、变形所需空间、回位和解锁方向。耐久性另验。",
+    "source": [
+      "agentcad:snap-fits",
+      "sca:discipline/manufacturing-boundaries"
+    ]
+  },
+  "stiffness": {
+    "title": "怎么让支承能传力",
+    "when": "悬挑、支架、壳壁或加强需求",
+    "use": "先画载荷到支承面的路径，比较缩短悬臂、改变截面、加折边或连接两面的筋。保留装配和工具空间。",
+    "avoid": "无接触的筋没有建立承力路径。随意加厚也可能破坏装配。",
+    "check": "查筋的两端接合、装配净空和局部厚度。强度结论另需载荷、材料和分析。",
+    "source": [
+      "agentcad:ribs-bosses-draft",
+      "agentcad:brackets-and-mounts",
+      "sca:discipline/manufacturing-boundaries"
+    ]
+  },
+  "process": {
+    "title": "工艺会改变哪些取舍",
+    "when": "用户指定工艺或提出制造要求",
+    "use": "按实际工艺选择检查。机加工看刀具入口和内角，折弯板看板厚、折弯方向与避空，增材看成形方向和支撑。",
+    "avoid": "把一种材料或设备的经验当成所有任务的硬限制。",
+    "check": "区分几何实测、工艺假设和有来源的规格，标出仍需确认的条件。",
+    "source": [
+      "barati:dfm-review",
+      "agentcad:sheet-metal",
+      "agentcad:fdm-design-rules",
+      "sca:discipline/manufacturing-boundaries"
+    ]
+  },
+  "repair": {
+    "title": "同一种失败怎样停下来",
+    "when": "构建、测量或重开失败",
+    "use": "保留原目标和最近可用版，先定位首个失败特征或测量，再改最小上游原因并复查下游。相同原因连续两次失败就换策略。",
+    "avoid": "修改验收值来迎合当前结果，或拿旧模型的结果证明新版本。",
+    "check": "同一目标、当前版本和实际实体重新对应。仍不能验证的项目单列。",
+    "source": [
+      "sca:discipline/failure-and-repair",
+      "sca:discipline/geometric-validation",
+      "agentcad:selectors-and-occt-failures"
+    ]
+  },
+  "locating": {
+    "title": "从哪里定位，往哪里让",
+    "when": "两处定位、基准对齐或单向位置偏差",
+    "use": "先定主基准，再只沿允许误差的方向释放第二处。孔距波动可比较基准圆孔加定向长孔，或圆销加定向削边销。夹紧和精确定位分别考虑。",
+    "avoid": "两边全部放大会丢失横向约束。普通螺钉间隙不能保证重复定位精度。",
+    "check": "查方向和极限位置。长孔总长减去配合杆径才是杆心可走的总行程，还须考虑余量和压紧覆盖。",
+    "source": [
+      "sca:discipline/datums-and-coordinate-systems",
+      "agentcad:brackets-and-mounts",
+      "https://us.misumi-ec.com/maker/misumi/mech/tech/locating_pins_tutorial/"
+    ]
+  }
+}

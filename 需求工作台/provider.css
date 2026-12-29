@@ -1,0 +1,112 @@
+/* The model entry sits directly under the composer, including an empty conversation. */
+body.beginning #engine{display:flex;align-items:center;padding:0 14px 0;margin-top:-3px}
+body.beginning #engine #flowMode{display:none}
+body #engine #providerTrigger{height:30px;min-width:0;gap:7px;padding:3px 8px;line-height:1.5}
+#engine #providerTrigger b{font-family:inherit;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.beginning #engine #providerTrigger b{font-size:13px}
+body #providerTrigger #account{display:inline;flex-shrink:0;color:var(--muted);font-size:12px}
+body #providerTrigger[data-ready=false] #account{font-size:13px;color:var(--blue);font-weight:550}
+#providerTrigger .dot.wait{background:var(--blue)}
+#providerTrigger .dot:not(.wait){background:#657cb5}
+#engine #flowMode{white-space:nowrap;flex-shrink:0}
+#compactProvider{display:none}
+body.tuning #compactProvider{display:inline-flex}
+@media(max-width:850px){
+ body:not(.beginning) #compactProvider{display:inline-flex;color:var(--blue);padding-inline:6px}
+ #compactProvider>svg{display:none}
+}
+@media(max-width:520px){#compactProvider>svg{display:inline}#compactProvider>span{display:none}}
+#providerDialog{--ps-line:#dbe3f0;border:1px solid #dae3f3;color:var(--ink);padding:0;background:#fff;
+ width:min(522px,calc(100vw - 28px));max-width:none;max-height:min(890px,calc(100dvh - 32px));border-radius:18px;
+ box-shadow:0 20px 65px #1224402b,0 4px 15px #1e37690a;overflow:hidden;margin:auto;font-size:14px;line-height:1.5}
+#providerDialog[open]{display:flex;flex-direction:column}
+#providerDialog::backdrop{background:#11234355;backdrop-filter:blur(3px)}
+#providerDialog:has(#psbase){width:min(570px,calc(100vw - 28px))}
+.ps-head,.ps-buttons,.ps-lab,.ps-key,.ps-options{display:flex;align-items:center}
+.ps-head{flex:none;gap:7px;padding:17px 19px 11px 23px}
+#providerDialog h2{font-weight:650;font-size:19px;line-height:1.5;flex:1;margin:0}
+#psUsage,#psClose{padding:4px 7px;color:#667794;min-height:30px}
+#psUsage:hover,#psClose:hover{color:var(--blue)}
+#psScroll{padding:5px 23px 17px;overflow:auto;min-height:0;overscroll-behavior:contain}
+#psFields{border:0;min-width:0;display:flex;flex-direction:column;gap:15px;padding:0;margin:0}
+#providerDialog :is(p,small){margin:0;color:#687996;font-size:12.5px;line-height:1.6}
+#providerDialog .ps-start{font-size:13px;color:#3859bc;padding:10px 13px;background:#f0f4ff;border-radius:10px}
+#providerDialog .ps-field{display:flex;flex:1;flex-direction:column;gap:6px;min-width:0}
+#providerDialog .ps-field,.ps-lab>label{font-weight:550;font-size:13px;color:#374867}
+#providerDialog :is(select,input:not([type=checkbox])){margin:0;width:100%;min-width:0;height:40px;border:1px solid var(--ps-line);border-radius:9px;background:white;color:#1d3255;
+ font-size:14px;font-weight:400;line-height:1.5;outline:none;box-shadow:none;padding:7px 11px}
+#providerDialog :is(select,input:not([type=checkbox])):focus,.ps-key:focus-within{border-color:#7f99ff;box-shadow:0 0 0 3px #3f5bef12}
+#providerDialog input::placeholder{color:#8392a9}
+.ps-lab{justify-content:space-between;gap:8px;margin-bottom:6px}
+.ps-lab a{font-size:12.5px;color:var(--blue);min-height:22px;padding:0 3px}
+.ps-key{border:1px solid var(--ps-line);border-radius:10px;padding:0 5px 0 0}
+#providerDialog .ps-key input,#providerDialog .ps-key input:focus{border:none;box-shadow:none;height:41px}
+#psReveal,#psReplace,#providerDialog #psNew{padding:4px 9px;font-weight:500;font-size:13px;color:var(--blue);min-height:30px;flex-shrink:0;white-space:nowrap}
+#providerDialog #psNew{min-height:22px;padding:0 2px}
+#psReveal:disabled{color:var(--muted);cursor:default}
+#psReplace{color:#445a7c}
+#psReveal:not(:disabled):hover,#psReplace:hover,#psNew:hover{background:#f1f5ff}
+#providerDialog .ps-field .ps-lab{margin:0;min-height:22px}
+#providerDialog .ps-lab label{font-weight:550;font-size:13px;color:#374867}
+#providerDialog .ps-lab small{font-size:12px;font-weight:400}
+#providerDialog [hidden]{display:none!important}
+#providerDialog .ps-key input{font-family:Consolas,"Microsoft YaHei UI",monospace}
+#providerDialog .ps-key input::placeholder{font-family:var(--font,inherit)}
+#providerDialog .ps-key input.ps-masked::placeholder{font-family:Consolas,monospace;font-size:15px;color:#394c72;letter-spacing:1px}
+#providerDialog #psStored{color:#836116;font-size:12px;margin-left:9px}
+#providerDialog #psStored.saved{color:#177156}
+#providerDialog #psStored.saved:before{content:'✓ ';font-weight:600}
+#providerDialog #psHint{display:block;margin:-9px 0 0}
+#providerDialog #psHint:is([data-result=reply],[data-result=ok]){color:#187055}
+#providerDialog #psHint:is([data-result=http],[data-result=network],[data-result=unconfirmed]){color:#a23f23}
+#providerDialog .ps-request{padding-top:14px;border-top:1px solid #e7ecf5}
+#providerDialog .ps-request .ps-endpoint{margin-top:9px;flex-wrap:wrap;gap:3px 8px}
+#providerDialog .ps-request #psProtocol{margin-left:auto;font-size:12px}
+#providerDialog .ps-request code{font-size:12.5px}
+#providerDialog .ps-request select{font-size:13px;height:37px}
+#providerDialog #psHistory h3{font-size:14px;margin:15px 0 5px}
+#providerDialog #psHistory .sub{padding:10px 0;font-size:13px;border-top:1px solid #e7ecf5}
+#providerDialog #psHistory p{line-height:1.8}
+#providerDialog #psHistory{overflow-wrap:anywhere}
+#providerDialog #psHistory .ps-recent{padding:12px 14px;background:#f4f7fe;border-radius:10px}
+#providerDialog #psHistory .ps-recent b{font-size:14px}
+#providerTrigger:is([data-result=ok],[data-result=reply]) .dot{background:#1c9879}
+#providerTrigger:is([data-result=http],[data-result=network],[data-result=unconfirmed]) .dot{background:#bf672a}
+
+#providerDialog details{margin:0;padding:0;border:0}
+#providerDialog summary{cursor:pointer;color:#435b82;line-height:22px;font-size:13px;font-weight:500}
+#providerDialog code{font:12px/1.6 Consolas,monospace;color:#506789;overflow-wrap:anywhere}
+#providerDialog .ps-details code{display:block;margin-top:5px}
+#providerDialog .ps-trust{font-size:12px}
+.ps-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ps-route{grid-template-columns:1.14fr 1fr}
+.ps-endpoint{display:flex;align-items:baseline;gap:7px;margin-top:-8px}
+.ps-endpoint>span{font-size:11px;font-weight:650;color:#4865b9}
+.ps-endpoint code{min-width:0}
+.ps-options{flex-wrap:wrap;gap:7px 16px;margin:10px 0 6px}
+.ps-options label{font-size:12px;display:flex;align-items:center;gap:5px}
+.ps-options input[type=checkbox]{accent-color:var(--blue);margin:0;width:15px;height:15px}
+#providerDialog #pslimit{height:30px;font-size:13px;width:90px;padding:3px 4px;text-align:left}
+.ps-bottom{padding:14px 23px 17px;flex:none;border-top:1px solid #e6ecf6}
+.ps-buttons{gap:8px;flex-wrap:wrap}
+.ps-buttons button{padding:8px 15px;min-height:39px}
+#psRemove{color:#a74030;padding-inline:0;font-size:12px}
+#psRemove:hover{background:#fff8f6}
+#providerNote{margin:0 0 12px;font-size:13px;overflow-wrap:anywhere;color:var(--muted)}
+#providerNote.bad{color:#ad411e}
+#providerNote.good{color:var(--green)}
+@media(max-height:740px){#psFields{gap:11px}.ps-head{padding-top:11px;padding-bottom:8px}.ps-bottom{padding-block:10px}}
+@media(max-width:480px){
+ .ps-head,#psScroll,.ps-bottom{padding-inline:14px}.ps-pair{grid-template-columns:1fr;gap:10px}
+ #psFields{gap:11px}.ps-buttons{gap:5px}.ps-buttons button{padding-inline:8px}
+ #providerDialog #psNew{padding-inline:8px}
+}
+#activity .identity,.round .chat-meta .identity{min-width:0;max-width:46%;overflow:hidden;white-space:nowrap}
+#activity .spin,.identity img{flex-shrink:0}
+#providerDialog .ps-request .ps-pair{grid-template-columns:1.18fr 1fr;align-items:end}
+#providerDialog .ps-request .ps-lab{min-height:0}
+#providerDialog #psFull{display:block;border:0;box-shadow:none;outline:0;resize:none;color:#1d3255;background:transparent;padding:10px 11px;min-width:0;min-height:41px;width:100%;font:14px/21px Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all}
+#providerDialog .ps-key:has(#psFull:not([hidden])){align-items:flex-start}
+#providerDialog .ps-key:has(#psFull:not([hidden])) button{margin-top:5px}
+#providerDialog .ps-main{align-items:end}
+@media(max-width:480px){#providerDialog .ps-request .ps-pair{grid-template-columns:1fr}}

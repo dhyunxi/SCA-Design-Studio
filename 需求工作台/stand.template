@@ -1,0 +1,67 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["simplecadapi"]
+#
+# [tool.simplecadapi]
+# id = "phone-stand"
+# revision = "1.0.0"
+# ///
+"""桌面支架。前端为 y=0，x=0 为横向中线，尺寸单位 mm。"""
+import marimo
+app = marimo.App()
+
+with app.setup:
+    import math
+    import simplecadapi as scad
+
+
+@app.cell
+def _():
+    # ---- params: support ----
+    WIDTH = scad.var("width", <<width>>, unit="mm")
+    DEPTH = scad.var("depth", <<depth>>, unit="mm")
+    HEIGHT = scad.var("height", <<height>>, unit="mm")
+    THICK = scad.var("thick", <<thick>>, unit="mm")
+    ANGLE = scad.var("angle", <<angle>>, comment="靠背与水平面夹角")
+    GAP = scad.var("gap", <<gap>>, unit="mm")
+    CHARGE = scad.var("charge", <<charge>>, comment="1 为开槽")
+    return ANGLE, CHARGE, DEPTH, GAP, HEIGHT, THICK, WIDTH
+
+
+@app.cell
+def _(ANGLE, DEPTH, HEIGHT, THICK, WIDTH):
+    # ---- feature: support (build) ----
+    _front = float(THICK) + 6.5
+    _top = _front + (float(HEIGHT) - 22) / math.tan(math.radians(float(ANGLE)))
+    assert _top + 6 <= float(DEPTH)
+    _yz = [(0,0),(DEPTH,0),(DEPTH,5),(_front+6,5),(_front+6,22),
+           (_top+6,HEIGHT),(_top,HEIGHT),(_front,22),(5,22),(5,32),(0,32)]
+    _wire = scad.make_polyline_rwire([(-WIDTH/2,_y,_z) for _y,_z in _yz],closed=True)
+    _face = scad.make_face_from_wire_rface(_wire,normal=(1.0,0.0,0.0))
+    support = scad.extrude_rsolid(profile=_face,direction=(1.0,0.0,0.0),distance=WIDTH)
+    return (support,)
+
+
+@app.cell
+def _(CHARGE, GAP, THICK, WIDTH, support):
+    # ---- feature: cable (subtract) ----
+    if float(CHARGE):
+        assert float(WIDTH)-float(GAP) >= 20
+        _last = float(THICK)+6.5
+        _outline = [(-GAP/2,_y,_z) for _y,_z in [(-1,5),(_last,5),(_last,34),(-1,34)]]
+        _cut = scad.make_face_from_wire_rface(scad.make_polyline_rwire(_outline,closed=True),normal=(1.0,0.0,0.0))
+        _tool = scad.extrude_rsolid(profile=_cut,direction=(1.0,0.0,0.0),distance=GAP)
+        result = scad.cut_rsolid(support, [_tool])
+    else:
+        result = support
+    return (result,)
+
+
+@app.cell
+def _(result):
+    stand = scad.Part(part_id="phone-stand",body=result,name="Desk phone stand")
+    return (stand,)
+
+
+if __name__ == "__main__":
+    app.run()

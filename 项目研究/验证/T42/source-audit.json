@@ -1,0 +1,207 @@
+{
+  "external": 34,
+  "sdk": 513,
+  "local_methods": 19,
+  "snapshots_identical": 5,
+  "table_count": 7,
+  "metric_index": {
+    "clearance": 56,
+    "tap": 46,
+    "socket_head": 20,
+    "washer": 33,
+    "bearing": 31
+  },
+  "comparison": {
+    "guide": "sources/barati/parametric-part-cad/references/design_defaults.md",
+    "headings": [
+      "Fine vs Close",
+      "Medium vs Normal",
+      "Coarse vs Loose",
+      "Tap drill vs Soft (pitch assumed)"
+    ],
+    "rows": [
+      {
+        "key": "M3-0.5",
+        "guide_line": 6,
+        "guide": [
+          "3.2",
+          "3.4",
+          "3.6",
+          "2.5"
+        ],
+        "selected_bd": [
+          "3.2",
+          "3.4",
+          "3.6",
+          "2.5"
+        ],
+        "lines": [
+          9,
+          10
+        ],
+        "same": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "key": "M4-0.7",
+        "guide_line": 7,
+        "guide": [
+          "4.3",
+          "4.5",
+          "4.8",
+          "3.3"
+        ],
+        "selected_bd": [
+          "4.3",
+          "4.5",
+          "4.8",
+          "3.3"
+        ],
+        "lines": [
+          11,
+          13
+        ],
+        "same": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "key": "M5-0.8",
+        "guide_line": 8,
+        "guide": [
+          "5.3",
+          "5.5",
+          "5.8",
+          "4.2"
+        ],
+        "selected_bd": [
+          "5.3",
+          "5.5",
+          "5.8",
+          "4.2"
+        ],
+        "lines": [
+          12,
+          17
+        ],
+        "same": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "key": "M6-1",
+        "guide_line": 9,
+        "guide": [
+          "6.4",
+          "6.6",
+          "7.0",
+          "5.0"
+        ],
+        "selected_bd": [
+          "6.4",
+          "6.6",
+          "7",
+          "5"
+        ],
+        "lines": [
+          13,
+          19
+        ],
+        "same": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "key": "M8-1.25",
+        "guide_line": 10,
+        "guide": [
+          "8.4",
+          "9.0",
+          "10.0",
+          "6.8"
+        ],
+        "selected_bd": [
+          "8.4",
+          "9",
+          "10",
+          "6.8"
+        ],
+        "lines": [
+          15,
+          23
+        ],
+        "same": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "key": "M10-1.5",
+        "guide_line": 11,
+        "guide": [
+          "10.5",
+          "11.0",
+          "12.0",
+          "8.5"
+        ],
+        "selected_bd": [
+          "10.5",
+          "11",
+          "12",
+          "8.5"
+        ],
+        "lines": [
+          17,
+          27
+        ],
+        "same": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "key": "M12-1.75",
+        "guide_line": 12,
+        "guide": [
+          "13.0",
+          "13.5",
+          "14.5",
+          "10.2"
+        ],
+        "selected_bd": [
+          "13",
+          "14",
+          "15",
+          "10.3"
+        ],
+        "lines": [
+          18,
+          31
+        ],
+        "same": [
+          true,
+          false,
+          false,
+          false
+        ]
+      }
+    ]
+  }
+}

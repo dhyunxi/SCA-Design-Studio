@@ -1,0 +1,74 @@
+/* 1.1 · tools associated with the current design */
+#overlay.roomy section{width:min(665px,94vw);scrollbar-width:thin}
+#overlay section h3{margin-top:16px}
+#overlay section>.line h3{margin:6px 0}
+#overlay section>.line:first-child{align-items:flex-start}
+#overlay h2{overflow-wrap:anywhere}
+#overlay section .line button,.req-row button{flex-shrink:0}
+#overlay label.entry{display:flex;flex-direction:column;color:var(--muted);font-size:13px;margin:12px 0;gap:6px;min-width:0}
+.entry input,.entry select,.entry textarea,#sheetInput{font:inherit;width:100%;min-width:0;color:var(--ink);border:1px solid #cad7e9;background:white;border-radius:8px;padding:9px 10px;resize:vertical}
+#sheetInput{font:13px/1.75 Consolas,"Microsoft YaHei UI",monospace;min-height:110px}
+.entry input:focus,.entry textarea:focus,.entry select:focus,#sheetInput:focus{border-color:#7298fc;outline:none;box-shadow:0 0 0 3px var(--soft)}
+.wk-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wk-buttons button{white-space:nowrap}
+#overlay section>.wk-buttons:last-child{justify-content:flex-end;margin:16px 0 0}
+.wk-grid{display:grid;gap:0 12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#overlay .wk-grid label.entry{margin:5px 0}
+.symbols{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 13px}
+.symbols span{display:inline-block;overflow-wrap:anywhere;border-radius:6px;background:#f1f5fb;color:#4e637e;font-size:12px;padding:4px 8px}
+.symbols b,.proof-row.pass .line span{color:var(--green)}
+.method{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:6px 0}
+.method:has(input:not(:checked)) span{text-decoration:none}
+.method b{color:var(--ink)}
+.method:has(input:checked){background:#f4f7ff;border-color:#bbccfd}
+.method:has(input:checked) b{color:var(--blue)}
+.blank-line{background:#f6f8fc;font-size:13px;padding:12px;color:var(--muted);border-radius:8px;margin:8px 0 15px}
+.req-row{display:flex;align-items:flex-start;gap:8px}
+.req-row label{flex:1;min-width:0}
+.req-row .link{font-size:12px}
+.param .dependency{margin-left:8px;color:#52688e;text-decoration:underline;text-decoration-color:#bfcde5;text-underline-offset:3px}
+.pin-summary .text{font-size:13px;margin:8px 0;line-height:1.65}
+.criteria-list .proof-row{padding:9px 0 7px;border-bottom:1px solid var(--line)}
+.proof-row .line{font-size:13px;align-items:flex-start}
+.proof-row .line span{white-space:nowrap;font-size:12px}
+.proof-row.fail .line span,.proof-row.unknown .line span,.denied{color:var(--orange);font-weight:600}
+.proof-row p{font-size:12px;margin:3px 0;overflow-wrap:anywhere}
+#sheetResults .text,.sub .text{white-space:pre-wrap;overflow-wrap:anywhere}
+.span-info{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;line-height:1.6}
+.span-info>span{flex:1;min-width:110px}
+.span-info button{padding-inline:2px}
+.reference-image{width:100%;object-fit:contain;max-height:46vh}
+.demo-links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:9px}
+.demo-links button{padding:8px 16px}
+.composer button[data-a=inspect]{min-width:0;overflow-wrap:anywhere}
+.composer button[data-a=inspect] svg{flex-shrink:0}
+#projects{min-width:0}
+header button:not(#projects){flex-shrink:0}
+@media(min-width:801px) and (max-width:1120px){
+ .old,.brand span{display:none}
+ header{gap:5px;padding:0 13px}
+ #projects{max-width:25vw}
+}
+@media(max-width:800px){
+ #empty{top:44%}
+ #empty p{margin:7px auto 12px}
+ #empty img{width:38px;margin-bottom:4px}
+ .demo-links button{font-size:12px;min-height:30px;padding:4px 9px}
+ .demo-links{margin-bottom:5px}
+ #projects{max-width:24vw}
+}
+@media(max-width:530px){
+ header .brand,header button i,header button svg{display:none}
+ header button:not(#projects){padding:4px 5px}
+ #projects{max-width:25vw}
+ #overlay section{padding:15px}
+ #overlay .wk-grid{grid-template-columns:1fr}
+ .composer button{padding:5px}
+}
+@media(max-height:720px) and (min-width:801px){
+ #body{padding:14px 16px}
+ footer{padding:9px 15px}
+ #message{min-height:55px;height:65px}
+ #engine{padding:4px 10px}
+ .composer,.permissions{margin-bottom:4px}
+}
