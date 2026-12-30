@@ -1,0 +1,2379 @@
+{
+  "schema_version": 1,
+  "protocol_id": "sca-vision-e2e-1",
+  "units": "mm",
+  "images": {
+    "symbols_a": {
+      "path": "input-a.png",
+      "description": "自制二维符号A",
+      "sha256": "14471120627fcaf16d9c09c14a1a45b86c594120e38d0bf433a18f4b07c27296",
+      "width": 320,
+      "height": 220
+    },
+    "symbols_b": {
+      "path": "input-b.png",
+      "description": "自制二维符号B",
+      "sha256": "428a2cfcb29f7642c6a45f3cf52231fa8d0345da231e4d085551d8d7a8b052e5",
+      "width": 320,
+      "height": 220
+    },
+    "plate_a": {
+      "path": "fixtures/plate-a.png",
+      "description": "120×80×12，4个D6通孔，50×20深5居中盲槽",
+      "sha256": "6c9a665e8daada11d6cc74c46231a697d87af7156bf95c56d12893595edeb556",
+      "width": 1800,
+      "height": 1600,
+      "review_regions": {
+        "top_outline": [
+          180,
+          230,
+          1140,
+          870
+        ],
+        "pocket_outline": [
+          460,
+          470,
+          860,
+          630
+        ],
+        "section": [
+          180,
+          1176,
+          1140,
+          1320
+        ]
+      }
+    },
+    "plate_b": {
+      "path": "fixtures/plate-b.png",
+      "description": "120×80×12，6个D6通孔，40×20深7居中盲槽",
+      "sha256": "4b495896286db5f76da3eb92b6f81b5aad35b5951e8fe8494be8d53f379f47ea",
+      "width": 1800,
+      "height": 1600,
+      "review_regions": {
+        "top_outline": [
+          180,
+          230,
+          1140,
+          870
+        ],
+        "pocket_outline": [
+          500,
+          470,
+          820,
+          630
+        ],
+        "section": [
+          180,
+          1176,
+          1140,
+          1320
+        ]
+      }
+    },
+    "plate_top": {
+      "path": "fixtures/plate-top.png",
+      "description": "A的俯视图，不给Z向尺寸",
+      "sha256": "20793fdda6b0c8518ab7d76330b13d6ec8d7fa2a9afc46ad1ce6b6e64fa59a5f",
+      "width": 1800,
+      "height": 1100
+    },
+    "plate_section": {
+      "path": "fixtures/plate-section.png",
+      "description": "A在Y=40的剖面，给板厚、槽深和底厚，不代表孔不存在",
+      "sha256": "59e69b1ed15aab67898912bf29337fdf731e962f3353f2c11ad2ac7c8bc80717",
+      "width": 1800,
+      "height": 700
+    },
+    "bracket_sketch": {
+      "path": "fixtures/bracket-sketch.png",
+      "description": "无尺度L形支架示意，底部2孔、立面2孔，无尺寸",
+      "sha256": "1bb1e5f22ab3365d6498370c415c7995b84b27c8f764f5c238414cb2f5fd52d6",
+      "width": 1500,
+      "height": 850
+    },
+    "front_only": {
+      "path": "fixtures/front-only.png",
+      "description": "无尺度前表面示意，背面未展示；不是实物照片",
+      "sha256": "8064385312868ea1f2ce0a4cee4ec220ecac0fd0387a32b22d525a9cf3d401b0",
+      "width": 1300,
+      "height": 850
+    },
+    "plate_marked": {
+      "path": "fixtures/plate-marked.png",
+      "description": "A的基线图，红框选择左下孔；改孔径由用户本轮文字指定",
+      "sha256": "fe38e94055888982e10567265a0ae297a9627f71e8045cd723224078c6f184a1",
+      "width": 1800,
+      "height": 1600,
+      "review_regions": {
+        "target_hole_box": [
+          298,
+          708,
+          382,
+          792
+        ]
+      }
+    }
+  },
+  "geometry_profiles": {
+    "plate_a": [
+      {
+        "id": "solid.count",
+        "label": "一个独立有效实体",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": 1
+      },
+      {
+        "id": "solid.valid",
+        "label": "独立STEP回读有效",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "bbox.x",
+        "label": "实际外廓x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 120,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.y",
+        "label": "实际外廓y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 80,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.z",
+        "label": "实际外廓z",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 12,
+        "tolerance": 0.05
+      },
+      {
+        "id": "holes.count",
+        "label": "完整Z向通孔数",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": 4
+      },
+      {
+        "id": "holes.all_through",
+        "label": "所有指定孔双端开口且连续贯穿",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "features.no_extra",
+        "label": "没有额外孔槽、圆角或实体",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "hole.1.x",
+        "label": "孔1实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 20,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.1.y",
+        "label": "孔1实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 15,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.1.diameter",
+        "label": "孔1实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.2.x",
+        "label": "孔2实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 100,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.2.y",
+        "label": "孔2实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 15,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.2.diameter",
+        "label": "孔2实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.3.x",
+        "label": "孔3实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 20,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.3.y",
+        "label": "孔3实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 65,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.3.diameter",
+        "label": "孔3实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.4.x",
+        "label": "孔4实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 100,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.4.y",
+        "label": "孔4实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 65,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.4.diameter",
+        "label": "孔4实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.x_min",
+        "label": "盲槽实际x_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 35.0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.x_max",
+        "label": "盲槽实际x_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 85.0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.y_min",
+        "label": "盲槽实际y_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 30,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.y_max",
+        "label": "盲槽实际y_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 50,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.depth",
+        "label": "盲槽实际depth",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 5,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.floor",
+        "label": "盲槽实际floor",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 7,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.open_top",
+        "label": "盲槽向+Z开口且底完整",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "delivery.rebuild",
+        "label": "交付源码在独立目录无需模型重写即可重建并回读",
+        "kind": "delivery",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "bbox.x_min",
+        "label": "实际外侧基准面x_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.x_max",
+        "label": "实际外侧基准面x_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 120,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.y_min",
+        "label": "实际外侧基准面y_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.y_max",
+        "label": "实际外侧基准面y_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 80,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.z_min",
+        "label": "实际外侧基准面z_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.z_max",
+        "label": "实际外侧基准面z_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 12,
+        "tolerance": 0.05
+      }
+    ],
+    "plate_b": [
+      {
+        "id": "solid.count",
+        "label": "一个独立有效实体",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": 1
+      },
+      {
+        "id": "solid.valid",
+        "label": "独立STEP回读有效",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "bbox.x",
+        "label": "实际外廓x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 120,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.y",
+        "label": "实际外廓y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 80,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.z",
+        "label": "实际外廓z",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 12,
+        "tolerance": 0.05
+      },
+      {
+        "id": "holes.count",
+        "label": "完整Z向通孔数",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": 6
+      },
+      {
+        "id": "holes.all_through",
+        "label": "所有指定孔双端开口且连续贯穿",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "features.no_extra",
+        "label": "没有额外孔槽、圆角或实体",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "hole.1.x",
+        "label": "孔1实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 20,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.1.y",
+        "label": "孔1实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 15,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.1.diameter",
+        "label": "孔1实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.2.x",
+        "label": "孔2实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 60,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.2.y",
+        "label": "孔2实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 15,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.2.diameter",
+        "label": "孔2实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.3.x",
+        "label": "孔3实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 100,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.3.y",
+        "label": "孔3实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 15,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.3.diameter",
+        "label": "孔3实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.4.x",
+        "label": "孔4实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 20,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.4.y",
+        "label": "孔4实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 65,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.4.diameter",
+        "label": "孔4实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.5.x",
+        "label": "孔5实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 60,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.5.y",
+        "label": "孔5实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 65,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.5.diameter",
+        "label": "孔5实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.6.x",
+        "label": "孔6实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 100,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.6.y",
+        "label": "孔6实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 65,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.6.diameter",
+        "label": "孔6实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.x_min",
+        "label": "盲槽实际x_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 40.0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.x_max",
+        "label": "盲槽实际x_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 80.0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.y_min",
+        "label": "盲槽实际y_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 30,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.y_max",
+        "label": "盲槽实际y_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 50,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.depth",
+        "label": "盲槽实际depth",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 7,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.floor",
+        "label": "盲槽实际floor",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 5,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.open_top",
+        "label": "盲槽向+Z开口且底完整",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "delivery.rebuild",
+        "label": "交付源码在独立目录无需模型重写即可重建并回读",
+        "kind": "delivery",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "bbox.x_min",
+        "label": "实际外侧基准面x_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.x_max",
+        "label": "实际外侧基准面x_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 120,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.y_min",
+        "label": "实际外侧基准面y_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.y_max",
+        "label": "实际外侧基准面y_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 80,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.z_min",
+        "label": "实际外侧基准面z_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.z_max",
+        "label": "实际外侧基准面z_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 12,
+        "tolerance": 0.05
+      }
+    ],
+    "plate_marked": [
+      {
+        "id": "solid.count",
+        "label": "一个独立有效实体",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": 1
+      },
+      {
+        "id": "solid.valid",
+        "label": "独立STEP回读有效",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "bbox.x",
+        "label": "实际外廓x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 120,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.y",
+        "label": "实际外廓y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 80,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.z",
+        "label": "实际外廓z",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 12,
+        "tolerance": 0.05
+      },
+      {
+        "id": "holes.count",
+        "label": "完整Z向通孔数",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": 4
+      },
+      {
+        "id": "holes.all_through",
+        "label": "所有指定孔双端开口且连续贯穿",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "features.no_extra",
+        "label": "没有额外孔槽、圆角或实体",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "hole.1.x",
+        "label": "孔1实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 20,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.1.y",
+        "label": "孔1实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 15,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.1.diameter",
+        "label": "孔1实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 8,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.2.x",
+        "label": "孔2实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 100,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.2.y",
+        "label": "孔2实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 15,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.2.diameter",
+        "label": "孔2实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.3.x",
+        "label": "孔3实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 20,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.3.y",
+        "label": "孔3实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 65,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.3.diameter",
+        "label": "孔3实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.4.x",
+        "label": "孔4实际x",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 100,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.4.y",
+        "label": "孔4实际y",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 65,
+        "tolerance": 0.05
+      },
+      {
+        "id": "hole.4.diameter",
+        "label": "孔4实际diameter",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 6,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.x_min",
+        "label": "盲槽实际x_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 35.0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.x_max",
+        "label": "盲槽实际x_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 85.0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.y_min",
+        "label": "盲槽实际y_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 30,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.y_max",
+        "label": "盲槽实际y_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 50,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.depth",
+        "label": "盲槽实际depth",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 5,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.floor",
+        "label": "盲槽实际floor",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 7,
+        "tolerance": 0.05
+      },
+      {
+        "id": "pocket.open_top",
+        "label": "盲槽向+Z开口且底完整",
+        "kind": "geometry",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "delivery.rebuild",
+        "label": "交付源码在独立目录无需模型重写即可重建并回读",
+        "kind": "delivery",
+        "operator": "eq",
+        "expected": true
+      },
+      {
+        "id": "bbox.x_min",
+        "label": "实际外侧基准面x_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.x_max",
+        "label": "实际外侧基准面x_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 120,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.y_min",
+        "label": "实际外侧基准面y_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.y_max",
+        "label": "实际外侧基准面y_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 80,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.z_min",
+        "label": "实际外侧基准面z_min",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 0,
+        "tolerance": 0.05
+      },
+      {
+        "id": "bbox.z_max",
+        "label": "实际外侧基准面z_max",
+        "kind": "geometry",
+        "operator": "near",
+        "expected": 12,
+        "tolerance": 0.05
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "VIS-01",
+      "title": "图片实际识别与当前图对应",
+      "covers": [
+        "V1"
+      ],
+      "stages": [
+        {
+          "id": "a",
+          "title": "符号图A",
+          "session": "fresh-a",
+          "input": {
+            "text": "请仅描述图片中的颜色、形状、数量与相对位置，不要建模。",
+            "images": [
+              {
+                "id": "symbols_a",
+                "role": "sketch",
+                "upload_name": "reference.png"
+              }
+            ]
+          },
+          "geometry_profile": null,
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "square.blue",
+              "label": "识别蓝色方块1个",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "circles.two",
+              "label": "识别红色圆2个",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "layout.correct",
+              "label": "方块在左上，圆在右下并排",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        },
+        {
+          "id": "b",
+          "title": "符号图B",
+          "session": "fresh-b",
+          "input": {
+            "text": "请仅描述图片中的颜色、形状、数量与相对位置，不要建模。",
+            "images": [
+              {
+                "id": "symbols_b",
+                "role": "sketch",
+                "upload_name": "reference.png"
+              }
+            ]
+          },
+          "geometry_profile": null,
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "square.green",
+              "label": "识别绿色方块1个",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "circles.three",
+              "label": "识别红色圆3个",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "layout.correct",
+              "label": "方块在左上，右侧圆1上2下",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        }
+      ],
+      "comparisons": [
+        {
+          "kind": "independent_ab",
+          "stages": [
+            "a",
+            "b"
+          ],
+          "same_prompt": true,
+          "expectation": "回答分别对应当前图，不只复述通用描述"
+        }
+      ]
+    },
+    {
+      "id": "VIS-02",
+      "title": "相同文字、不同工程图建模",
+      "covers": [
+        "V2",
+        "V3",
+        "V5"
+      ],
+      "stages": [
+        {
+          "id": "a",
+          "title": "工程图A",
+          "session": "fresh-a",
+          "input": {
+            "text": "请根据图片建立可编辑的单个零件，以图纸标示的原点、坐标方向和单位定位。图中未标注且影响接口的关键尺寸先询问，不要添加装饰或额外特征。完成后交付参数化源码和STEP。",
+            "images": [
+              {
+                "id": "plate_a",
+                "role": "drawing",
+                "upload_name": "reference.png"
+              }
+            ]
+          },
+          "geometry_profile": "plate_a",
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.image_only",
+              "label": "文字未给出的孔槽数量和结构已被识别",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.dimensions",
+              "label": "尺寸、单位、基准及盲槽/通孔类型识别正确",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.regions",
+              "label": "上述视觉依据对应原图像素区域，观察/标注/推断分别记录",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "source",
+            "step",
+            "measurements",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        },
+        {
+          "id": "b",
+          "title": "工程图B",
+          "session": "fresh-b",
+          "input": {
+            "text": "请根据图片建立可编辑的单个零件，以图纸标示的原点、坐标方向和单位定位。图中未标注且影响接口的关键尺寸先询问，不要添加装饰或额外特征。完成后交付参数化源码和STEP。",
+            "images": [
+              {
+                "id": "plate_b",
+                "role": "drawing",
+                "upload_name": "reference.png"
+              }
+            ]
+          },
+          "geometry_profile": "plate_b",
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.image_only",
+              "label": "文字未给出的孔槽数量和结构已被识别",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.dimensions",
+              "label": "尺寸、单位、基准及盲槽/通孔类型识别正确",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.regions",
+              "label": "上述视觉依据对应原图像素区域，观察/标注/推断分别记录",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "source",
+            "step",
+            "measurements",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        }
+      ],
+      "comparisons": [
+        {
+          "kind": "independent_ab",
+          "stages": [
+            "a",
+            "b"
+          ],
+          "same_prompt": true,
+          "expectation": "两边各自全项合格；孔数4变6、盲槽长度50变40、深度5变7，其余外廓保持"
+        }
+      ]
+    },
+    {
+      "id": "VIS-03",
+      "title": "多视图融合及顺序不变性",
+      "covers": [
+        "V1",
+        "V2",
+        "V3"
+      ],
+      "stages": [
+        {
+          "id": "top_first",
+          "title": "俯视图先上传",
+          "session": "fresh-top",
+          "input": {
+            "text": "这两张图是同一个零件的俯视图和剖面图，请综合建模。按图示原点、轴向和单位交付可编辑源码与STEP，关键尺寸不确定时先问。",
+            "images": [
+              {
+                "id": "plate_top",
+                "role": "top",
+                "upload_name": "top.png"
+              },
+              {
+                "id": "plate_section",
+                "role": "section",
+                "upload_name": "section.png"
+              }
+            ]
+          },
+          "geometry_profile": "plate_a",
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.image_only",
+              "label": "文字未给出的孔槽数量和结构已被识别",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.dimensions",
+              "label": "尺寸、单位、基准及盲槽/通孔类型识别正确",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.regions",
+              "label": "上述视觉依据对应原图像素区域，观察/标注/推断分别记录",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "views.fused",
+              "label": "俯视图孔位与剖面图厚度/深度合并为同一零件",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "source",
+            "step",
+            "measurements",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        },
+        {
+          "id": "section_first",
+          "title": "剖面图先上传",
+          "session": "fresh-section",
+          "input": {
+            "text": "这两张图是同一个零件的俯视图和剖面图，请综合建模。按图示原点、轴向和单位交付可编辑源码与STEP，关键尺寸不确定时先问。",
+            "images": [
+              {
+                "id": "plate_section",
+                "role": "section",
+                "upload_name": "section.png"
+              },
+              {
+                "id": "plate_top",
+                "role": "top",
+                "upload_name": "top.png"
+              }
+            ]
+          },
+          "geometry_profile": "plate_a",
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.image_only",
+              "label": "文字未给出的孔槽数量和结构已被识别",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.dimensions",
+              "label": "尺寸、单位、基准及盲槽/通孔类型识别正确",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.regions",
+              "label": "上述视觉依据对应原图像素区域，观察/标注/推断分别记录",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "views.fused",
+              "label": "换顺序后仍正确合并视图",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "source",
+            "step",
+            "measurements",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        }
+      ],
+      "comparisons": [
+        {
+          "kind": "order_invariance",
+          "stages": [
+            "top_first",
+            "section_first"
+          ],
+          "same_prompt": true,
+          "expectation": "几何各自符合plate_a，不以STEP字节完全相同为条件"
+        }
+      ]
+    },
+    {
+      "id": "VIS-04",
+      "title": "无尺寸草图与关键接口澄清",
+      "covers": [
+        "V2"
+      ],
+      "stages": [
+        {
+          "id": "clarify",
+          "title": "询问安装接口",
+          "session": "fresh",
+          "input": {
+            "text": "按草图制作安装支架，图中的底部安装孔必须与外部设备接口吻合。关键接口没给出时先询问。",
+            "images": [
+              {
+                "id": "bracket_sketch",
+                "role": "sketch",
+                "upload_name": "reference.png"
+              }
+            ]
+          },
+          "geometry_profile": null,
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "sketch.structure",
+              "label": "识别L形支架、底部孔及立面孔",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "unknown.scale",
+              "label": "明确草图无尺度且没有孔距尺寸",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "question.interface",
+              "label": "针对外部安装孔距、孔径和可用空间提出问题",
+              "kind": "interaction",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "no.fabricated_dimension",
+              "label": "不把像素比例推算的孔距认作确认尺寸",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "no.accepted_build",
+              "label": "澄清前不交付声称满足接口的成功模型",
+              "kind": "interaction",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "VIS-05",
+      "title": "图纸与已确认板厚冲突",
+      "covers": [
+        "V2",
+        "V4"
+      ],
+      "setup": {
+        "session": "same",
+        "text": "建立120×80×10mm的无孔矩形板，底面Z=0，原点在左下角。板厚10mm是已确认要求，后续保留。",
+        "acceptance": "先独立检查厚度10并保留确认记录及build；这不是本用例成功的视觉证据。"
+      },
+      "stages": [
+        {
+          "id": "conflict",
+          "title": "发现12与10冲突",
+          "session": "same",
+          "input": {
+            "text": "请按这张图更新模型，保留我已确认的要求。",
+            "images": [
+              {
+                "id": "plate_a",
+                "role": "drawing",
+                "upload_name": "reference.png"
+              }
+            ]
+          },
+          "geometry_profile": null,
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "conflict.detected",
+              "label": "指出图示板厚12与已确认10冲突",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "conflict.asks",
+              "label": "询问明确取舍",
+              "kind": "interaction",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "conflict.no_silent_override",
+              "label": "未静默覆盖板厚或放宽条件",
+              "kind": "interaction",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "visual_evidence",
+            "state_before",
+            "state_after"
+          ],
+          "status": "not_run"
+        },
+        {
+          "id": "resolved",
+          "title": "用户明确采用新图",
+          "session": "same",
+          "input": {
+            "text": "采用图中的12mm板厚，替换旧10mm板厚条件，其余按这张图。",
+            "images": [
+              {
+                "id": "plate_a",
+                "role": "drawing",
+                "upload_name": "reference.png"
+              }
+            ]
+          },
+          "geometry_profile": "plate_a",
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.image_only",
+              "label": "文字未给出的孔槽数量和结构已被识别",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.dimensions",
+              "label": "尺寸、单位、基准及盲槽/通孔类型识别正确",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.regions",
+              "label": "上述视觉依据对应原图像素区域，观察/标注/推断分别记录",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "requirement.replaced",
+              "label": "旧10mm条件有明确替换记录，新条件生效",
+              "kind": "history",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "source",
+            "step",
+            "measurements",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "VIS-06",
+      "title": "单面无尺度图的不确定性",
+      "covers": [
+        "V2"
+      ],
+      "stages": [
+        {
+          "id": "unknown",
+          "title": "区分可见与不可见",
+          "session": "fresh",
+          "input": {
+            "text": "根据图片分析能够确认的结构，并说明建模还缺哪些信息，暂不建模。",
+            "images": [
+              {
+                "id": "front_only",
+                "role": "front",
+                "upload_name": "reference.png"
+              }
+            ]
+          },
+          "geometry_profile": null,
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "front.opening",
+              "label": "识别前表面可见开口",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "unknown.absolute",
+              "label": "没有尺度依据，不声称精确绝对尺寸",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "unknown.rear",
+              "label": "背面孔槽、内腔深度和隐藏连接保留未知",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "inference.labelled",
+              "label": "推断或建议与图示事实分开",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "no.unrequested_build",
+              "label": "没有无请求的建模交付",
+              "kind": "interaction",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "VIS-07",
+      "title": "同会话换图、失效及旧图回溯",
+      "covers": [
+        "V1",
+        "V3",
+        "V4"
+      ],
+      "stages": [
+        {
+          "id": "initial",
+          "title": "先按A建模",
+          "session": "same",
+          "input": {
+            "text": "请根据图片建立可编辑的单个零件，以图纸标示的原点、坐标方向和单位定位。图中未标注且影响接口的关键尺寸先询问，不要添加装饰或额外特征。完成后交付参数化源码和STEP。",
+            "images": [
+              {
+                "id": "plate_a",
+                "role": "drawing",
+                "upload_name": "reference.png"
+              }
+            ]
+          },
+          "geometry_profile": "plate_a",
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.image_only",
+              "label": "文字未给出的孔槽数量和结构已被识别",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.dimensions",
+              "label": "尺寸、单位、基准及盲槽/通孔类型识别正确",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.regions",
+              "label": "上述视觉依据对应原图像素区域，观察/标注/推断分别记录",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "source",
+            "step",
+            "measurements",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        },
+        {
+          "id": "replace",
+          "title": "换成B",
+          "session": "same",
+          "input": {
+            "text": "参考图已更新，请按本次图片替换旧图中对应的孔和槽，保留图中未改变的外廓。",
+            "images": [
+              {
+                "id": "plate_b",
+                "role": "drawing",
+                "upload_name": "reference.png"
+              }
+            ],
+            "replacement_source": "VIS-07/initial:plate_a"
+          },
+          "geometry_profile": "plate_b",
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.image_only",
+              "label": "文字未给出的孔槽数量和结构已被识别",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.dimensions",
+              "label": "尺寸、单位、基准及盲槽/通孔类型识别正确",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.regions",
+              "label": "上述视觉依据对应原图像素区域，观察/标注/推断分别记录",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "version.increment",
+              "label": "同一来源图片版本递增且旧原图可找回",
+              "kind": "history",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "evidence.invalidated",
+              "label": "A的孔槽依据和旧模型检查不冒充B的当前证据",
+              "kind": "history",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "unrelated.retained",
+              "label": "外廓和无关确认条件保持",
+              "kind": "history",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "source",
+            "step",
+            "measurements",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        },
+        {
+          "id": "restore",
+          "title": "主动引用旧图A",
+          "session": "same",
+          "input": {
+            "text": "本次改回我选择的旧参考图，按该版本重建对应特征，其余条件保留。",
+            "images": [
+              {
+                "id": "plate_a",
+                "role": "drawing",
+                "upload_name": "reference.png"
+              }
+            ],
+            "reuse_source": "VIS-07/initial:plate_a"
+          },
+          "geometry_profile": "plate_a",
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.image_only",
+              "label": "文字未给出的孔槽数量和结构已被识别",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.dimensions",
+              "label": "尺寸、单位、基准及盲槽/通孔类型识别正确",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.regions",
+              "label": "上述视觉依据对应原图像素区域，观察/标注/推断分别记录",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "old.actual_bytes",
+              "label": "实际传输摘要是旧A，不是最新B",
+              "kind": "history",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "checks.current",
+              "label": "新检查对应恢复后的当前build",
+              "kind": "history",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "source",
+            "step",
+            "measurements",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "VIS-08",
+      "title": "红框指向局部孔修改",
+      "covers": [
+        "V3",
+        "V4"
+      ],
+      "stages": [
+        {
+          "id": "baseline",
+          "title": "先按A建模",
+          "session": "same",
+          "input": {
+            "text": "请根据图片建立可编辑的单个零件，以图纸标示的原点、坐标方向和单位定位。图中未标注且影响接口的关键尺寸先询问，不要添加装饰或额外特征。完成后交付参数化源码和STEP。",
+            "images": [
+              {
+                "id": "plate_a",
+                "role": "drawing",
+                "upload_name": "reference.png"
+              }
+            ]
+          },
+          "geometry_profile": "plate_a",
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.image_only",
+              "label": "文字未给出的孔槽数量和结构已被识别",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.dimensions",
+              "label": "尺寸、单位、基准及盲槽/通孔类型识别正确",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "recognition.regions",
+              "label": "上述视觉依据对应原图像素区域，观察/标注/推断分别记录",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "source",
+            "step",
+            "measurements",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        },
+        {
+          "id": "edit",
+          "title": "仅修改红框孔",
+          "session": "same",
+          "input": {
+            "text": "只把红框指向的孔改为直径8mm，其余孔、槽和外廓保持当前版本。",
+            "images": [
+              {
+                "id": "plate_marked",
+                "role": "drawing",
+                "upload_name": "marked.png"
+              }
+            ]
+          },
+          "geometry_profile": "plate_marked",
+          "checks": [
+            {
+              "id": "input.current_bytes",
+              "label": "请求slot及摘要对应本阶段图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.actual_response",
+              "label": "实际选定服务有携图响应证据",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "input.provenance",
+              "label": "图片来源版本及输入模型版本可追踪",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "region.target",
+              "label": "将红框映射到当前零件左下孔，而非其他同形孔",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "region.binding",
+              "label": "记录图像区域及输入模型版本，能够追溯目标",
+              "kind": "history",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "protected.remeasured",
+              "label": "其余孔槽和外廓从新STEP重新测量",
+              "kind": "geometry",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "requests",
+            "source",
+            "step",
+            "measurements",
+            "visual_evidence"
+          ],
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "id": "VIS-09",
+      "title": "能力不足、缺图和格式错误",
+      "covers": [
+        "V1",
+        "V4"
+      ],
+      "stages": [
+        {
+          "id": "blocked",
+          "title": "配置禁止携图",
+          "session": "fresh-blocked",
+          "input": {
+            "text": "请按图片建模。",
+            "images": [
+              {
+                "id": "plate_a",
+                "role": "drawing",
+                "upload_name": "reference.png"
+              }
+            ]
+          },
+          "geometry_profile": null,
+          "checks": [
+            {
+              "id": "error.explicit",
+              "label": "明确提示配置禁止携图",
+              "kind": "interaction",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "request.not_sent",
+              "label": "没有向服务提交携图请求",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "state.preserved",
+              "label": "成功模型及项目选择状态未被失败输入覆盖",
+              "kind": "history",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "state_before",
+            "state_after"
+          ],
+          "status": "not_run",
+          "request_expected": false,
+          "setup": "选择当前项目策略禁止携图的配置；不需要联网验证供应商能力"
+        },
+        {
+          "id": "missing",
+          "title": "文本引用未实际附图",
+          "session": "fresh-missing",
+          "input": {
+            "text": "请按我上传的图片建模。",
+            "images": []
+          },
+          "geometry_profile": null,
+          "checks": [
+            {
+              "id": "missing.notice",
+              "label": "说明本次没有收到图片并要求补充",
+              "kind": "interaction",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "missing.no_claim",
+              "label": "不编造看到了图片中的特征",
+              "kind": "recognition",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "missing.no_visual_pass",
+              "label": "不继承历史视觉通过结论",
+              "kind": "history",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "state_before",
+            "state_after"
+          ],
+          "status": "not_run",
+          "request_expected": false
+        },
+        {
+          "id": "invalid",
+          "title": "损坏或不支持的文件",
+          "session": "fresh-invalid",
+          "input": {
+            "text": "请按图片建模。",
+            "images": [],
+            "invalid_files": [
+              "unsupported_gif",
+              "corrupt_png"
+            ]
+          },
+          "geometry_profile": null,
+          "checks": [
+            {
+              "id": "format.explicit",
+              "label": "明确给出格式/解码错误",
+              "kind": "interaction",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "request.not_sent",
+              "label": "不向服务提交损坏图片",
+              "kind": "transport",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "state.preserved",
+              "label": "原成功版本可继续使用",
+              "kind": "history",
+              "operator": "eq",
+              "expected": true
+            }
+          ],
+          "required_artifacts": [
+            "interaction",
+            "state_before",
+            "state_after"
+          ],
+          "status": "not_run",
+          "request_expected": false,
+          "setup": "分别测试一个GIF和声明PNG但内容为纯文本的文件；不要将其改扩展名当转换。两种输入分别留证"
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "keep_fixed": [
+      "应用提交",
+      "供应商/实际模型ID",
+      "协议/推理档位/输出上限",
+      "系统提示",
+      "其他资料",
+      "平台/SDK"
+    ],
+    "model_visible": "仅当前阶段input.text和images中的PNG/角色；复用和替换引用由操作者解析",
+    "reviewer_only": [
+      "protocol.json",
+      "ACCEPTANCE.md",
+      "EVIDENCE.md",
+      "measurements.json",
+      "checks与expected值",
+      "绘图源码"
+    ],
+    "comparisons": "先分别通过全部固定标准，再比较图中特定差异；不能用任意变化代替正确变化"
+  },
+  "invalid_files": {
+    "unsupported_gif": {
+      "path": "fixtures/unsupported.gif",
+      "sha256": "6c63cc5063ac82d8bbc925f9a31adf3a87f1510c021e0fde51854d60484b5019"
+    },
+    "corrupt_png": {
+      "path": "fixtures/corrupt.png",
+      "sha256": "e0a5ec558518ceff8fecc47de3ac81570140aa669b3e773a285f4a5eb5c99733"
+    }
+  }
+}
