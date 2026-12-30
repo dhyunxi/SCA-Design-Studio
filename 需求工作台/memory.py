@@ -55,7 +55,8 @@ def fetch(directory,s,key):
         return raw
     raw=blob(item['sha'])
     text=blob(item['text_sha']).decode('utf8') if item.get('text_sha') else ''
-    return dict(name=item['name'],kind=item['type'],original=base64.b64encode(raw).decode('ascii'),text=text,sha=item['sha'])
+    return dict(name=item['name'],kind=item['type'],original=base64.b64encode(raw).decode('ascii'),text=text,sha=item['sha'],
+                **{k:item[k] for k in ('source_id','source_revision','role','original_sha256') if k in item})
 
 def active(s):
     current={}
@@ -173,7 +174,7 @@ def context(s,draft,ctx,history=True):
         if r.get('source'):row['source']=r['source']['id']
         rows.append(row)
     ctx['prior_turns']=rows[-5:] if history else []
-    ctx['source_versions']=[{k:r[k] for k in ('name','id','type','version')} for r in sources(s)
+    ctx['source_versions']=[{k:r[k] for k in ('name','id','type','version','source_id','source_revision','role') if k in r} for r in sources(s)
           if r.get('status') not in ('stopped','failed','reference') and (r.get('mode')!='compare' or r.get('adopted'))][:12] if history else []
     if not history:ctx.pop('last_edits',None)
     base=(draft or {}).get('design') or (s['history'][-1]['design'] if s['history'] else {})

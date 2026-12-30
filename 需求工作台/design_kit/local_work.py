@@ -161,6 +161,7 @@ class Desk:
         self.skill_library=skill_navigation.Library()
         self.skill_reads={}
         self.skill_events=[]
+        self.visual_requests=[]
         self.skill_context={}
         # Previous scripts remain usable on the next turn, without scanning unrelated user files.
         history=safe(folder,'runs')
@@ -184,6 +185,10 @@ class Desk:
         for key,value in self.catalog.items():self.store(key,value)
     def store(self,key,value):
         self.paths[key]=write(self.directory,key,value)
+    def record_visual(self,receipt):
+        self.visual_requests.append(deepcopy(receipt))
+        self.store('run/visual_requests.json',serial(self.visual_requests))
+
     def select_skills(self,ctx):
         self.skill_context=dict(task=ctx.get('task','generate'),group=(ctx.get('current') or {}).get('name'),
                                 bodies=(ctx.get('current') or {}).get('bodies',[]),scope=ctx.get('component_scope'),
@@ -193,6 +198,7 @@ class Desk:
 
     def start(self,ctx,docs=()):
         self.select_skills(ctx)
+        if ctx.get('visual_input'):self.store('inputs/visual_input.json',serial(ctx['visual_input']))
         if ctx.get('request'):
             self.store('inputs/brief.txt',ctx['request'])
             # Resolve only files the user named, never enumerate a chosen top-level directory.
@@ -394,6 +400,7 @@ def save_index(desk,entry):
         ('assembled/src/design.json','试装方案与接头'),('baseline/src/features.sca','修正前的建模表达式'),
         ('run/latest.diff','最近一次修改'),('generated/error.txt','当前编译问题'),
         ('run/check.json','试建检查'),('run/rehearsal.json','返修与复测'),('run/tools.json','文件与命令记录'),
+        ('inputs/visual_input.json','本轮图片来源与输入模型版本'),('run/visual_requests.json','图片请求记录与未验证状态'),
         ('inputs/skill_selection.json','本轮任务与资料导航'),('run/skills.json','按需查阅资料记录'),
         ('rules/catalog.json','工作台的检查规则'),('rules/manual.json','SimpleCAD 返修主题索引')]:
         if path in desk.paths:jump(title,path)

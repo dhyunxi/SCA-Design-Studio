@@ -92,7 +92,7 @@ const providerUI=(()=>{
      '<button id="psReveal" type="button" aria-pressed="false">显示</button><button type="button" id="psReplace" hidden>更换</button></div></div>'+
      '<small id="psHint" aria-live="polite"></small>'+
      (official?protocol:advanced(p))+
-     '<p class="ps-trust">密钥由 Windows 在本机加密保存。测试只发一条短消息，可能产生少量费用。</p>'+
+     '<p class="ps-trust">密钥由 Windows 在本机加密保存。测试只发一条短消息，可能产生少量费用，仅验证文本连接。视觉识别需要另外附图验证。</p>'+
      '</fieldset></div>'+
      '<div id="psBottom" class="ps-bottom"><div id="providerNote" role="status" aria-live="polite" hidden></div>'+
      '<div class="ps-buttons"><button type="button" id="psRemove" '+(canRemove?'':'hidden')+'>'+(official?'清除密钥':'删除配置')+'</button><div class="grow"></div>'+

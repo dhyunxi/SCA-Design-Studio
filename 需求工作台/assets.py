@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,base64,sys,subprocess,json,tempfile,threading,re,os
 from collections import OrderedDict
-import memory,execution
+import memory,execution,visual_input
 from geometry import demand
 
 MAX_FILES=6
@@ -70,8 +70,10 @@ def gather(folder,state,b):
         picture=v.get('image','');source=v.get('source')
         content=str(v.get('document',v.get('text','')) or '').strip()
         original=v.get('original','')
+        previous=None;replacement=v.get('replaces');role=v.get('role')
         if source:
             obj=memory.fetch(folder,state,source);label=obj['name']
+            previous=next(r for r in memory.sources(state) if r['id']==source)
             picture='';content=obj['text'];original=obj['original']
             if obj['kind'].startswith('image/'):picture='data:'+obj['kind']+';base64,'+original
         is_step=Path(label).suffix.lower() in ('.step','.stp')
@@ -80,6 +82,16 @@ def gather(folder,state,b):
             demand(m,'图片支持 PNG、JPEG 或 WebP。')
             raw=unpack(m[2])
             demand(len(raw)<=6*1024**2,'单张图片不能超过 6 MB。')
+            visual_input.image_info(m[1],raw)
+            role=role or (previous or {}).get('role','unspecified')
+            demand(isinstance(role,str) and role in visual_input.ROLES,'图片视图角色无效。')
+            if replacement:
+                demand(not source,'引用旧图与替换旧图不能同时指定。')
+                previous=next((r for r in memory.sources(state) if r['id']==replacement),None)
+                demand(previous and previous['type'].startswith('image/'),'未找到本项目要替换的原图。')
+            elif not previous:
+                previous=next((r for r in memory.sources(state) if r['name']==(label or '参考图.'+m[1])
+                               and r['type'].startswith('image/') and r.get('role','unspecified')==role),None)
             images.append((m[1],raw));content=''
             label=label or '参考图.'+m[1];original=''
             image=images[-1]
@@ -97,10 +109,16 @@ def gather(folder,state,b):
         sha=memory.digest(raw)
         demand(sha not in seen,'存在两份内容完全相同的资料，移除其中一份再提交。')
         seen.add(sha)
-        pending.append((dict(filename=label,original=original),content,image,source,is_step))
+        pending.append((dict(filename=label,original=original),content,image,source,is_step,previous,role,replacement))
     refs=[];docs=[];chunks=[]
-    for meta,content,image,source,is_step in pending:
+    for meta,content,image,source,is_step,previous,role,replacement in pending:
         ticket=memory.attach(folder,meta,content,image)
+        if image:
+            lineage=(previous or {}).get('source_id') or (previous or {}).get('id')
+            newest=max((r.get('source_revision',1) for r in memory.sources(state)
+                        if (r.get('source_id') or r['id'])==lineage),default=0)
+            ticket=visual_input.ticket(ticket,previous,role,replacement,newest)
+            ticket['image_info']=visual_input.image_info(*image)
         if source:ticket['origin']=source
         if is_step:ticket['type']='step'
         refs.append(ticket)
@@ -111,7 +129,7 @@ def gather(folder,state,b):
     return refs,docs,'\n\n'.join(chunks),arg
 
 def brief(refs):
-    return [{k:r[k] for k in ('id','name','type','sha','size')} for r in refs]
+    return [{k:r[k] for k in ('id','name','type','sha','size','source_id','source_revision','role') if k in r} for r in refs]
 
 def saved_asset(p,b):
     """Only allow downloads from the exact saved version; previews of current drafts cannot bypass saving."""

@@ -2,6 +2,7 @@
 import base64, http.client, json, os, re, socket, ssl, subprocess, threading, time
 from dataclasses import replace
 import provider_settings as settings
+import visual_input
 from model_contract import prompt, SCHEMA, REPAIR_SCHEMA, PLAN_SCHEMA, IDEA_SCHEMA
 from proposal_io import PublicPreview, notify, decode, schema_hint, ResponseError
 
@@ -16,12 +17,14 @@ def env():
 
 def body(profile,guide,question,images,probe=False):
     fmt=profile.format
+    if fmt not in settings.FORMATS:raise ValueError('请求协议无效，未发送图片。')
+    images=visual_input.images(images)
     parts=[dict(type='input_text' if fmt=='responses' else 'text',text=question)]
     profile.check_media(images)
     for ext,raw in images:
         kind=ext.lower().lstrip('.')
         if kind=='jpg':kind='jpeg'
-        if kind not in ('jpeg','png','gif','webp'):raise ValueError('此图片格式不受支持，请换用 PNG 或 JPEG。')
+        if kind not in ('jpeg','png','webp'):raise ValueError('此图片格式不受支持，请换用 PNG 或 JPEG。')
         mime='image/'+kind
         encoded=base64.b64encode(raw).decode('ascii')
         url='data:'+mime+';base64,'+encoded
@@ -238,6 +241,7 @@ class Request:
         self.socket=None
         self.code=None
         self.submitted=False
+        self.submission_started=False
         self.testing=False
         self.started=time.time()
 
@@ -283,6 +287,7 @@ class Request:
             self.socket=self.con.sock
             self.con.auto_open=False
             if self.stopped:raise RuntimeError('请求已停止或超时。')
+            self.submission_started=True
             self.con.request('POST',self.route,body=data,headers=headers)
             self.submitted=True
             notify(watch,'submitted',transport=p.format)
@@ -330,15 +335,39 @@ def probe(profile):
         settings.record(profile,'test',outcome,req.code,req.started)
         raise
     fact=settings.record(profile,'test','ok',req.code,req.started)
-    return dict(ok=True,seconds=round(time.monotonic()-start,2),model=metrics['model'],receipt=fact)
+    return dict(ok=True,seconds=round(time.monotonic()-start,2),model=metrics['model'],receipt=fact,
+                scope='text_connection_only',vision='unverified')
 
 def infer(data,image=None,watch=lambda p:None):
     profile=getattr(watch,'provider',None) or settings.selected()
+    packed=visual_input.images(image)
+    audit=visual_input.request_receipt(profile,data,packed)
+    if packed:
+        source=dict(data.get('visual_input') or {},images=audit['images'])
+        data=dict(data,visual_input=source)
+    elif data.get('visual_input'):
+        source=dict(data['visual_input'],images=[],prior_images_not_resent=True,
+                    policy='本次请求没有附图；历史图片记录不代表本次看到了原图，不得声称已重新识别。')
+        data=dict(data,visual_input=source)
+    try:
+        result,metrics=_infer(data,packed,watch,profile,audit)
+        audit.update(status='response_received',reported_model=metrics.get('model'))
+        if audit['image_count'] or data.get('visual_input'):metrics['visual_input']=audit
+        return result,metrics
+    finally:
+        audit['finished']=time.strftime('%Y-%m-%dT%H:%M:%S')
+        if audit['status']=='prepared':audit['status']='failed'
+        desk=getattr(watch,'desk',None)
+        if desk and (audit['image_count'] or data.get('visual_input')):
+            # A local receipt failure must never repeat a paid request or discard its reply.
+            try:desk.record_visual(audit)
+            except (OSError,ValueError):pass
+
+def _infer(data,images,watch,profile,audit):
     desk=getattr(watch,'desk',None)
     if desk:desk.select_skills(data)
     start=time.monotonic()
     notify(watch,'connecting')
-    images=image if isinstance(image,list) else [image] if image else []
     from model_contract import schema_for
     schema=schema_for(data)
     content=prompt(data)
@@ -356,10 +385,15 @@ def infer(data,image=None,watch=lambda p:None):
         active=replace(profile,effort='low') if compact else profile
         payload=body(active,guide,content+correction,images)
         if compact:notify(watch,'shorter_reply')
+        attempt_fact=visual_input.inspect_payload(active,payload,audit['images'])
+        audit['attempts'].append(attempt_fact)
         budget=max(1,WAIT-(time.monotonic()-start))
+        request=None
         try:
             if hasattr(watch,'before_send'):budget=watch.before_send(budget)
-            raw,metrics=Request(active,budget).send(payload,watch,budget)
+            request=Request(active,budget)
+            raw,metrics=request.send(payload,watch,budget)
+            attempt_fact['status']='response_received'
             for k,v in metrics['usage'].items():totals[k]=totals.get(k,0)+v
             answer,changes=decode(unframe(raw),schema)
             metrics.update(usage=totals,seconds=round(time.monotonic()-start,1),format_retries=attempt-int(bool(recovery)),normalized=changes[:18])
@@ -388,3 +422,10 @@ def infer(data,image=None,watch=lambda p:None):
                 reason=('缺少字段' in str(err))
                 watch.publish('problem','这一步缺了必要的数据，正在请模型补齐。' if reason else '这一步返回的格式无法读取，正在重新获取可用的结果。')
             notify(watch,'repairing_format')
+        finally:
+            attempt_fact.update(submitted=bool(request and request.submitted),
+                                submission_started=bool(request and request.submission_started),http=request.code if request else None)
+            if attempt_fact['status']=='prepared':
+                attempt_fact['status']=('response_incomplete' if request and request.code==200 else
+                    'http_rejected' if request and request.code else
+                    'transport_unconfirmed' if request and request.submission_started else 'not_submitted')

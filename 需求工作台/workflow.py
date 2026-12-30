@@ -3,7 +3,7 @@ from pathlib import Path
 from copy import deepcopy
 from threading import Thread,RLock
 import os,json,uuid,re,time,hashlib,base64
-import model_api,provider_settings,geometry,criteria,capabilities,memory,variants,samples,execution,assets,timeline,review
+import model_api,provider_settings,geometry,criteria,capabilities,memory,variants,samples,execution,assets,timeline,review,visual_input
 from design_kit import trial_view
 import outcome,decision_flow,commitments,foresight,planning,companion,previews,agent_loop,context_pack,milestones,requirement_state
 from geometry import demand
@@ -612,6 +612,9 @@ class Project:
                   methods=[item['id'] for item in chosen],plan_requested=b.get('plan') is True,source=ticket,outcome='running')
             context=dict(request=request,document=attachment,locked=deepcopy(s['locks']),delivery=delivery,goal=goal,
                          methods=chosen,plan_requested=b.get('plan') is True)
+            if image:
+                context['visual_input']=visual_input.manifest(s,tickets,image)
+                turn['visual_input']=deepcopy(context['visual_input'])
             selected=companion.selection(s,b)
             if selected:
                 context['chosen_direction']=selected
@@ -955,7 +958,7 @@ class Project:
             resume_input=restart=None
             if agent_loop.fresh(context):
                 resume_input=dict(text=request,mode=mode,delivery=delivery,history=context['use_history'],
-                                  methods=turn['methods'],files=[dict(source=t['id']) for t in tickets])
+                                  methods=turn['methods'],files=[dict(source=t['id'],**({'role':t['role']} if 'role' in t else {})) for t in tickets])
                 if selected:resume_input['inspiration']=deepcopy(b['inspiration'])
                 if answer_to:resume_input['reply_to']=answer_to
                 if not (answer_to or bundled or selected):restart=resume_input

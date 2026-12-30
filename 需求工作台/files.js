@@ -14,6 +14,8 @@ const docHub=(()=>{
    return btn(action,badge(file)+'<span><strong>'+E(file)+'</strong>'+(detail?'<small>'+E(detail)+'</small>':'')+'</span>'+icon('corner'),
           'file-chip'+(small?' compact':''),attrs+' title="'+E(file)+'"')
  }
+ const imageRoles=[['unspecified','未指定视图'],['drawing','工程图'],['sketch','草图'],['photo','照片'],['front','正视图'],['top','俯视图'],['side','侧视图'],['section','剖面图'],['detail','局部图']];
+ const roleInput=(f,n)=>f.kind?.startsWith('image/')?'<select data-image-role="'+n+'" aria-label="'+E(f.name)+'的视图类型">'+imageRoles.map(([v,label])=>'<option value="'+v+'"'+((f.role||'unspecified')===v?' selected':'')+'>'+label+'</option>').join('')+'</select>':'';
  const refById=id=>state.sources?.find(v=>v.id===id);
  const sourceCard=(f,small=false)=>chip('lookSource',f.name,f.type==='step'?'STEP · 已测量':cuts(f.size),attr(f.id),small);
  const attachmentCards=files=>files?.length?'<div class="file-strip">'+files.map(f=>sourceCard(f,true)).join('')+'</div>':'';
@@ -22,11 +24,11 @@ const docHub=(()=>{
     return '<div class="attachment-strip">'+items().map((f,n)=>'<div class="attachment">'+
       btn('inspect',f.image?'<img alt="" src="'+E(f.image)+'">':badge(f.name),'open-att',ix(n)+' title="预览 '+E(f.name)+'"')+
       btn('inspect','<span>'+E(f.name)+'</span><small>'+E(small(f))+'</small>','att-label',ix(n))+
-      btn('remove',icon('x'),'quiet',ix(n)+' aria-label="移除 '+E(f.name)+'"')+'</div>').join('')+
+      roleInput(f,n)+btn('remove',icon('x'),'quiet',ix(n)+' aria-label="移除 '+E(f.name)+'"')+'</div>').join('')+
       (pendingImport?'<div class="reading"><span class="spin"></span>正在本机读取</div>':'')+'</div>'
  }
- const contentFiles=()=>items().map(f=>f.source?{source:f.source}:
-    {filename:f.name,document:f.text||'',image:f.image||'',original:f.original||''});
+ const contentFiles=()=>items().map(f=>f.source?{source:f.source,role:f.role||'unspecified'}:
+    {filename:f.name,document:f.text||'',image:f.image||'',original:f.original||'',role:f.role||'unspecified'});
  function clear(id=state?.id){
     stash.delete(id);if(selected?.type==='local')modelView()
  }
@@ -151,7 +153,7 @@ const docHub=(()=>{
  }
  function drawList(){
     const opened=$$('#fileContainer details[open]').map(n=>n.dataset.version);
-    const sources=(state.sources||[]).filter(r=>!r.type?.startsWith('image/'));
+    const sources=state.sources||[];
     const all=state.history.slice().reverse();
     const files=(count()?'<h3>等待发送</h3><div class="file-grid">'+items().map((f,i)=>chip('inspect',f.name,small(f),ix(i))).join('')+'</div>':'')+
       (sources.length?'<h3>参考资料</h3><div class="file-grid">'+sources.map(r=>sourceCard(r)).join('')+'</div>':'')+
@@ -214,7 +216,7 @@ const docHub=(()=>{
       const o=key?await api('source',{id:state.id,source:key}):local;if(req!==token)return;
       selected={type:key?'source':'local',o,key,ref,local};
       const pic=o.image||(o.kind.startsWith('image/')?'data:'+o.kind+';base64,'+o.original:'');
-      const label=(key?'原件已校验 · '+o.sha.slice(0,10):'尚未提交')+' · '+cuts(ref.size);
+      const label=(key?'原件已校验 · '+o.sha.slice(0,10):'尚未提交')+' · '+cuts(ref.size)+(o.source_revision?' · 图片版本 '+o.source_revision:'')+(o.role&&o.role!=='unspecified'?' · '+(imageRoles.find(([v])=>v===o.role)?.[1]||o.role):'');
       const kind=ext(o.name);
       const actions=key?btn('pinSource','据此保留决定','outline')+btn('reuseSource','引用到输入区','primary'):btn('remove','从输入区移除','outline',ix(n));
       let body=pic?'<div class="image-wrap">'+btn('zoomImage','<img src="'+E(pic)+'" alt="'+E(o.name)+'">','','title="点击切换原图大小"')+'</div>':
@@ -262,9 +264,14 @@ const docHub=(()=>{
  function reuse(key){
     if(omitted.size||pendingImport)throw Error('先处理未应用的修改或正在读取的资料。');
     const ref=refById(key);if(!ref)throw Error('引用已不可用。');
-    queue({source:key,size:ref.size,sha:ref.sha,name:ref.name,kind:ref.type,text:''})
+    queue({source:key,size:ref.size,sha:ref.sha,name:ref.name,kind:ref.type,text:'',role:ref.role||'unspecified'})
  }
  function setup(){
+    document.addEventListener('change',e=>{
+      const n=e.target.dataset?.imageRole;if(n===undefined)return;
+      const list=items(),f=list[Number(n)];
+      if(f&&imageRoles.some(([v])=>v===e.target.value)){f.role=e.target.value;stash.set(state.id,list)}
+    });
     $('#file').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';addFiles(files).catch(e=>notify(e.message))};
     const zone=$('#dropZone');
     window.addEventListener('dragover',ev=>{

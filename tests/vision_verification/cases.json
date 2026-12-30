@@ -1,0 +1,28 @@
+{
+  "schema": "vision-intake-v1",
+  "scope": "image_transport_and_minimal_recognition_only",
+  "cases": [
+    {
+      "id": "vision-input-a",
+      "image": "input-a.png",
+      "sha256": "14471120627fcaf16d9c09c14a1a45b86c594120e38d0bf433a18f4b07c27296",
+      "prompt": "请仅描述图片中的颜色、形状、数量与相对位置，不要建模。",
+      "expected_for_reviewer": {
+        "square": "蓝色，左上方，1个",
+        "circles": "红色，右下方并排，2个"
+      },
+      "real_model_status": "not_run"
+    },
+    {
+      "id": "vision-input-b",
+      "image": "input-b.png",
+      "sha256": "428a2cfcb29f7642c6a45f3cf52231fa8d0345da231e4d085551d8d7a8b052e5",
+      "prompt": "请仅描述图片中的颜色、形状、数量与相对位置，不要建模。",
+      "expected_for_reviewer": {
+        "square": "绿色，左上方，1个",
+        "circles": "红色，右侧，3个，其中1个在另2个上方"
+      },
+      "real_model_status": "not_run"
+    }
+  ]
+}

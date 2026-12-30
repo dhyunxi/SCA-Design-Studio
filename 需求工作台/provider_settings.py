@@ -97,14 +97,20 @@ class Profile:
         return dict(id=self.id,name=self.name,base=self.base,path=self.path,format=self.format,
             auth=self.auth,model=self.model,stream=self.stream,json_mode=self.json_mode,limit=self.limit,
             has_key=bool(self.key),suffix=self.key[-4:] if len(self.key)>=12 else '',
-            effort=self.effort,configured=bool(self.key) or self.auth=='none')
+            effort=self.effort,configured=bool(self.key) or self.auth=='none',media=self.media_capability())
 
     def binding(self):
         return self.base,self.path,self.format,self.auth
 
+    def media_capability(self):
+        blocked=self.id==DEEPSEEK and self.model=='deepseek-v4-pro'
+        return dict(policy='blocked' if blocked else 'allowed_unverified',basis='project_configuration',
+                    formats=['png','jpeg','webp'],recognition='unverified',
+                    note='当前项目配置禁止该模型携图。' if blocked else '当前配置允许尝试携图；服务端接受和识别能力仍需实测。')
+
     def check_media(self,images):
-        require(not (images and self.id==DEEPSEEK and self.model=='deepseek-v4-pro'),
-                'DeepSeek Pro 不支持图片。请切换到 DeepSeek Flash 或移除图片。')
+        require(not (images and self.media_capability()['policy']=='blocked'),
+                '当前项目配置不允许 DeepSeek Pro 携图。请切换允许图片的模型或移除图片；文本连接测试不验证视觉能力。')
 
     def check(self):
         require(self.key or self.auth=='none','请先在模型设置中填写密钥。')

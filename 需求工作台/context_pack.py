@@ -8,7 +8,7 @@ from design_kit import skill_navigation
 BASIS=('goal','mode','delivery','use_history','open_brief','request','chosen_direction','decisions',
        'retired_decisions','locked','protections','preserve_holes','component_scope','part_requirement',
        'selected_face','scope','on_canvas','open_questions','plan_requested','document','attached_now',
-       'source_versions','methods','workshop','local_results','requirement_context','skill_navigation')
+       'source_versions','methods','workshop','local_results','requirement_context','skill_navigation','visual_input')
 def pick(obj,keys):
     return {k:obj[k] for k in keys if k in obj and obj[k] not in (None,{},[],'')}
 def basis(ctx):
@@ -110,6 +110,7 @@ def repair_evidence(query):
 def repair(query,d,ctx,history):
     query['requirement_context']=requirement_state.context(dict(ctx,pending=d))
     query['skill_navigation']=skill_navigation.navigation(dict(ctx,task='repair_structure'))
+    if ctx.get('visual_input'):query['visual_input']=deepcopy(ctx['visual_input'])
     query.update(pick(ctx,('decisions','retired_decisions','component_scope','preserve_holes','selected_face','scope',
                           'part_requirement','on_canvas','failed_request','attached_now','local_results')))
     partial=query['design']

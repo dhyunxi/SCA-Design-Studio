@@ -180,6 +180,7 @@ button.send svg{width:16px;height:16px;stroke-width:2.2}
 .att-label span,.att-label small,.file-chip strong,.file-chip small{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;max-width:100%}
 .att-label span{font-size:12px}
 .open-att img{width:34px;height:34px;object-fit:cover;border-radius:5px}
+.attachment select{width:auto;max-width:100px;min-width:0;flex:none;padding:4px;font-size:11px}
 .attachment button.quiet{flex:none;padding:2px}
 .attachment svg{width:14px}
 .file-strip,.file-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,192px),1fr));gap:8px;margin:9px 0;width:100%}
