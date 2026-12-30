@@ -334,6 +334,8 @@ def probe(profile):
 
 def infer(data,image=None,watch=lambda p:None):
     profile=getattr(watch,'provider',None) or settings.selected()
+    desk=getattr(watch,'desk',None)
+    if desk:desk.select_skills(data)
     start=time.monotonic()
     notify(watch,'connecting')
     images=image if isinstance(image,list) else [image] if image else []

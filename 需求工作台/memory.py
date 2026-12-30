@@ -4,7 +4,7 @@ from copy import deepcopy
 from datetime import datetime
 import base64,hashlib,json,os,re,uuid
 from geometry import demand
-import criteria,commitments
+import criteria,commitments,requirement_state
 
 def digest(blob):return hashlib.sha256(blob).hexdigest()
 def token():return uuid.uuid4().hex
@@ -67,7 +67,8 @@ def design_view(design):
     from design_kit import joinery
     design=joinery.base_layout(design)
     # A suggested change that was never applied is not part of the next design brief.
-    return {k:v for k,v in design.items() if k not in ('updates','strategies','base_parts','withdrawn_suggestions','fit_checks','interface_policy')}
+    view=deepcopy({k:v for k,v in design.items() if k not in ('updates','strategies','base_parts','withdrawn_suggestions','fit_checks','interface_policy')})
+    return requirement_state.sync(view)
 
 def bind(s,key,prior):
     if not key:return None
@@ -175,11 +176,14 @@ def context(s,draft,ctx,history=True):
     ctx['source_versions']=[{k:r[k] for k in ('name','id','type','version')} for r in sources(s)
           if r.get('status') not in ('stopped','failed','reference') and (r.get('mode')!='compare' or r.get('adopted'))][:12] if history else []
     if not history:ctx.pop('last_edits',None)
+    base=(draft or {}).get('design') or (s['history'][-1]['design'] if s['history'] else {})
+    ctx['requirement_context']=requirement_state.context(dict(ctx,pending=base))
     return ctx
 def record_input(ctx):
     return dict(model_context=criteria.identity(ctx),requested_mode=ctx['mode'],basis=[r['event'] for r in ctx['decisions']],
          excerpt_refs=[{k:r[k] for k in ('version','origin','source','attachment','offset','turn')} for r in ctx['history_context']],
-         skills=ctx.get('methods',[]),planned=ctx.get('plan_requested',False))
+         skills=ctx.get('methods',[]),planned=ctx.get('plan_requested',False),
+         requirements=criteria.identity(requirement_state.context(ctx)))
 def restore_value(s,req):
     demand(not s['draft'] and s['history'],'请先处理当前候选，再从历史借用数值。')
     v=next((v for v in s['history'] if v['number']==req.get('number') and v['build']==req.get('build')),None)

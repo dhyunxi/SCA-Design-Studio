@@ -2,7 +2,7 @@
 import json,sys,re,math
 from importlib.metadata import version
 from copy import deepcopy
-import provider_settings,execution
+import provider_settings,execution,requirement_state
 
 REPAIR_LIMIT=2
 
@@ -41,7 +41,7 @@ def normalize(d,ctx):
             else:src='unconfirmed';quote=''
         elif src not in ('suggested','derived'):src='unconfirmed';quote=''
         p.update(origin=src,evidence=quote)
-    return d
+    return requirement_state.sync(d,ctx)
 
 def deviations(report):
     result=[]

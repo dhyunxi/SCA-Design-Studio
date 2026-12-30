@@ -1,6 +1,6 @@
 """Resolve a proposal at the current commitment, independently of how much chat history was requested."""
 import re
-import outcome
+import outcome,requirement_state
 from copy import deepcopy
 from geometry import demand
 from uuid import uuid4
@@ -49,6 +49,9 @@ def ask_context(ctx,a):
 
 def resolve(d,ctx,turn):
     """A defaultable difference may accompany a usable draft, but never excuses a missing shape or a conflict."""
+    gate=requirement_state.clarification(ctx,d) if not d.get('questions') else None
+    if gate:
+        d['questions']=gate['questions'];d['clarifications']=gate['clarifications']
     choices=d.get('clarifications',[])
     require=bool(ASK_FIRST.search(user_words(ctx['request'])))
     ready=bool(d.get('features') and d.get('checks'))

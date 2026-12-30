@@ -5,7 +5,7 @@ from threading import Thread,RLock
 import os,json,uuid,re,time,hashlib,base64
 import model_api,provider_settings,geometry,criteria,capabilities,memory,variants,samples,execution,assets,timeline,review
 from design_kit import trial_view
-import outcome,decision_flow,commitments,foresight,planning,companion,previews,agent_loop,context_pack,milestones
+import outcome,decision_flow,commitments,foresight,planning,companion,previews,agent_loop,context_pack,milestones,requirement_state
 from geometry import demand
 ROOT=Path(os.environ.get('SCA_PROJECTS_DIR') or provider_settings.home()/'designs').resolve()
 GUARD=RLock()
@@ -81,6 +81,7 @@ def check_locks(d,locks,rules=None):
         lo,hi=limit['min'],limit['max']
         demand(lo<=params[k]<=hi,f"{label} 提议值 {params[k]:g} 超出允许范围 {lo:g} 至 {hi:g} {unit}。请在范围内调整。")
 def entry(design,locks,rules=None,mode='revise'):
+    requirement_state.sync(design,rules=rules)
     return dict(design=design,build='',report=None,at=now(),locks=deepcopy(locks),rules=deepcopy(rules or {}),mode=mode)
 def verify_scope(candidate,report):
     protected=candidate.get('rules',{}).get('holes',[])
@@ -145,6 +146,7 @@ def produce_verified(directory,draft,base,refs,force,watch,progress,continuation
             if not all((folder/name).is_file() for name in names):
                 raise outcome.DeliveryError('这次构建缺少模型文件或预览。')
             hashes={n:execution.digest(folder/n) for n in names}
+            requirement_state.observe(design,r,target,hashes)
             entry=dict(draft,design=design,build=target,report=r,hashes=hashes,graph=graph)
             watch.announce('verifying_output')
             entry['receipt']=outcome.check(folder,entry,previous,continuation.get('targets',[]))

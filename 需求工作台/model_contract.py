@@ -1,14 +1,16 @@
 """Shared CAD prompts and typed replies, independent of model access and credentials."""
 import json
 from pathlib import Path
-import capabilities,criteria
+import capabilities,criteria,requirement_state
 
 def obj(**props):
     return dict(type='object',properties=props,required=list(props),additionalProperties=False)
 def many(items):return dict(type='array',items=items)
 S=dict(type='string')
 def enum(*values):return dict(type='string',enum=list(values))
-SCHEMA=obj(title=S,summary=S,intent=enum('diagnose','compare','revise'),next_step=enum('proposal','build'),requirements=many(S),assumptions=many(S),questions=many(S),
+FUNCTION_NOTES=many(obj(id=S,text=S,origin=enum('request','reference','assumption'),quote=S,
+                        parts=many(S),parameters=many(S),checks=many(S)))
+SCHEMA=obj(title=S,summary=S,intent=enum('diagnose','compare','revise'),next_step=enum('proposal','build'),requirements=many(S),assumptions=many(S),questions=many(S),function_notes=FUNCTION_NOTES,function_updates=many(obj(id=S,quote=S)),
     clarifications=many(obj(choices=many(S),suggested=S,category=enum('fact','choice','scope','reference','optional'),
                needed_for=enum('geometry','commit','later'),priority=enum('user','delegated','unspecified'),subject=S,reason=S,effects=many(S))),
     parameters=many(obj(id=S,label=S,value={'type':'number'},unit=S,origin=enum('request','reference','inherited','derived','suggested'),evidence=S,
@@ -44,6 +46,7 @@ GUIDE+="""
 summary 首句说明打算交付的结构和关键暂定条件，控制在 2 至 3 句，不要罗列数值或步骤。参数 area 用用户能直接点选的大部件名，整体尺寸单列。一个部件的主体、支撑、表面细节共用一个简短名称，确需细分可用“大部件/细节”。沿用已有分组和 ID，新增独立部件单列。每组先放用户最可能直接调的两三项，再列工艺细节。trial_range 只为滑块推荐试调幅度，有依据时填 [下限,上限,步长]，包含当前值，否则 []。不是合格区间，不能据此限制用户。参数名应沿用已有 label。未取得用户指令不能把默认值写成硬要求。
 limits 只填本轮用户原话明示的数值上限、下限、必须固定的值。每项 quote 原句要同时含明确对象、关系和数值，target 选 parameter/实际参数id 或 metric/x、metric/y、metric/z 整件对应方向。不要混淆参数和整件，不把试调、推荐、一次性尺寸、推测和示例设为限制，不确定就留 [] 并说明。绑定已生效的 protections.obligations 必须沿用，发生冲突要明确指出。若只是补充回答，不重复询问已有定论。
 """
+GUIDE+='\n'+requirement_state.GUIDE
 REPAIR_SCHEMA=obj(action=enum('patch','inspect','rebuild','derive','need_choice','unsupported'),summary=S,assumptions=many(S),
     bindings=many(obj(id=S,target=S,reason=S)),extents=many(obj(metric=enum('x','y','z'),target=S)),additions=SCHEMA['properties']['components'],
     tools=many(obj(tool=enum('manual','source','replay','edges','cylinders','overlap','placement','fit','travel','list_files','read_file','search_files','edit_file','write_file','command','project','rules'),ids=many(S))),
@@ -68,7 +71,7 @@ IDEA_GUIDE="""你是一位与用户一起动手的产品设计师。根据工作
 summary 用一句简短中文点出最值得比较的区别。每个方向的 title 是 12 字以内的具体名称，reason 用一句话说明适用场景及取舍，request 是用户选中后可以交给建模助手的中文指令，保留明确条件，建议或未知尺寸不要写成用户硬要求。已有作品时沿用 on_canvas 的试值、明确决定和锁定条件。没有具体用途时给两个不同的简单日常物件。
 每个方向画一张简明的正投影概念线稿，便于一眼看清结构差异，两张尽量同视角同比例。view 写侧视/正视/俯视。画面横纵坐标均 0 到 100，左上为原点，向右和向下递增。物件居中留白，轮廓占图约 80%。paths 按绘制顺序放 1 到 7 条折线，每条 points 为一维交替数字数组 [x1,y1,x2,y2,...]。body 是自动闭合填色的主体多边形，必须有。void 是镂空区域。context 是浅色参照物。line 是不闭合细节线。画实际形状，留意折线次序和前后遮挡，图内不要文字。"""
 _fields=SCHEMA['properties']
-BLUEPRINT=obj(title=S,summary=S,kind=enum('single','assembly','clarify','answer'),requirements=many(S),
+BLUEPRINT=obj(title=S,summary=S,kind=enum('single','assembly','clarify','answer'),requirements=many(S),function_notes=FUNCTION_NOTES,function_updates=_fields['function_updates'],
     assumptions=many(S),questions=many(S),clarifications=_fields['clarifications'],parameters=_fields['parameters'],
     limits=_fields['limits'],checks=_fields['checks'],reuse=many(S),groups=many(obj(name=S,bodies=many(S),layout=S,interface=S,needs=many(S))))
 SEGMENT=obj(summary=S,read=many(S),parameters=_fields['parameters'],features=_fields['features'],
@@ -76,7 +79,8 @@ SEGMENT=obj(summary=S,read=many(S),parameters=_fields['parameters'],features=_fi
 EDIT_SCHEMA=obj(action=enum('patch','read','full','clarify'),summary=S,read=many(S),
     questions=many(S),clarifications=_fields['clarifications'],values=REPAIR_SCHEMA['properties']['values'],
     parameters=_fields['parameters'],features=REPAIR_SCHEMA['properties']['features'],positions=REPAIR_SCHEMA['properties']['positions'],
-    assumptions=many(S),checks=_fields['checks'],updates=_fields['updates'],limits=_fields['limits'])
+    assumptions=many(S),checks=_fields['checks'],updates=_fields['updates'],limits=_fields['limits'],
+    function_notes=FUNCTION_NOTES,function_updates=_fields['function_updates'])
 WORK=obj(work=many(obj(tool=enum('list_files','read_file','search_files','write_file','edit_file','command','rules','project'),ids=many(S))))
 TASK_SCHEMAS={'project_work':WORK,'edit_features':EDIT_SCHEMA,'repair_structure':REPAIR_SCHEMA,'next_plan':PLAN_SCHEMA,'compare_ideas':IDEA_SCHEMA,
               'blueprint':BLUEPRINT,'segment':SEGMENT}

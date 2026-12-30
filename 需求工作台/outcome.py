@@ -143,7 +143,8 @@ def evidence(entry):
     return dict(build=entry.get('build'),groups=groups,other_parts=sorted(by_id-verified),motions=movements,
                 interfaces=[{k:i[k] for k in ('a','b','kind','metric','count') if k in i}
                             for i in assembly.get('interfaces',[]) if i['kind'] not in ('surface','unverified')],
-                design_intent=[dict(text=r,proof='intent_only') for r in design.get('requirements',[])])
+                design_intent=[dict(text=r,proof='intent_only') for r in design.get('requirements',[])],
+                functions=design.get('requirement_state',{}).get('functions',[]))
 
 def check(folder,entry,previous_mesh=None,targets=()):
     report=entry['report'];hashes=entry['hashes']

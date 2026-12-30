@@ -111,7 +111,7 @@ def decode(raw,schema):
             record={}
             for key,contract in allowed.items():
                 if key in value:v=value[key]
-                elif not path and key in ('assumptions','strategies','updates','probes','clarifications','mounts','tools','bindings','work','extents','additions','reuse','read'):
+                elif not path and key in ('assumptions','strategies','updates','probes','clarifications','mounts','tools','bindings','work','extents','additions','reuse','read','function_notes','function_updates'):
                     v=[];changes.append(key)
                 elif parent=='parameters' and key in ('trial_range','area','evidence'):
                     v=[] if key=='trial_range' else '';changes.append(path+'.'+key)

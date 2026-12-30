@@ -134,7 +134,7 @@ WHOLE=re.compile(r'整件|整体|整机|整台|整套|总[宽长深高厚]|外�
 
 def matching_subject(d,text):
     """Only literal, unambiguous names in the user's own statement qualify for an automatic link."""
-    def compact(s):return re.sub(r'\s+','',s).lower()
+    def compact(s):return re.sub(r'([xyz])向',r'\1',re.sub(r'\s+','',s).lower())
     found=[]
     axis=re.search(r'(?:整件|整体|整机|外形|(?<!调)整[\u4e00-\u9fff]{1,3}?)\s*(?:的|沿)?\s*([XYZxyz])(?=\s|向|轴|方向|尺寸|[^\w]|不|上|下|最|必|长|宽|高)',text)
     if axis and len(re.findall(r'(?<![A-Za-z])[XYZxyz](?![A-Za-z])',text))==1:
@@ -149,15 +149,44 @@ def matching_subject(d,text):
     if len(found)!=1:return None
     return found[0]
 
+def retire(rules,rows,quote,turn_id):
+    """Keep the old requirement and the explicit withdrawal together for audit."""
+    if not rows:return
+    archived=rules.setdefault('retired_obligations',[])
+    for row in rows:
+        if not any(r['id']==row['id'] for r in archived):
+            archived.append(dict(deepcopy(row),withdrawal=dict(quote=quote,turn=turn_id)))
+
+
+def withdraw(d,request,rules,turn_id):
+    """Only current, literal user withdrawals of request bounds; decisions stay protected."""
+    for clause in re.split(r'(?<=[；;。！？!?\n])|[，,]',request):
+        if not re.search(r'作废|撤销|撤回|取消|不再要求|解除',clause):continue
+        if re.search(r'例如|比如|如果|假如|是否|不要|不能|不得|不许|无需|不用|不必|不需要|吗|么|[?？]',clause):continue
+        ref=matching_subject(d,clause)
+        if not ref:continue
+        if re.search(r'厘米|公分|英寸|弧度|(?i:cm|inch|\bin\b)',clause):continue
+        numbers=list(NUMBER.finditer(clause))
+        rows=[r for r in rules.get('obligations',[]) if r.get('origin')=='request'
+              and r['binding']['key']==ref['key'] and r.get('op') in SIGNS
+              and (not numbers or any(float(m[1])==r['value'] and
+                   (not m[2] or unit(m[2].lower())==unit(r['binding']['unit'])) for m in numbers))]
+        if rows:
+            retire(rules,rows,clause.strip(),turn_id)
+            rules['obligations']=[r for r in rules['obligations'] if r not in rows]
+
+
 def extract(d,request,rules,turn_id,prior=False):
     """Explicit bounds belong to this proposal. Neither a probe nor a predicted value is a user decision."""
     hints=[] if prior else d.pop('limits',[])
+    if not prior:withdraw(d,request,rules,turn_id)
     obligations=list(rules.get('obligations',[]))
     parts=re.split(r'[；;。！？!?，,\n]',request)
     for i,clause in enumerate(parts):
         sentence=clause.strip()
         if not sentence or len(sentence)>220 or sentence.startswith(('问题 ','· ')):continue
         if BAD.search(sentence):continue
+        if prior and any(r['text']==sentence for r in rules.get('retired_obligations',[])):continue
         b=matching_subject(d,sentence)
         # Source annotations can veto an ambiguous mapping, never invent a missing number.
         claims=[h for h in hints if h.get('quote') and h['quote'] in sentence]
@@ -179,8 +208,28 @@ def extract(d,request,rules,turn_id,prior=False):
         same=[o for o in obligations if o['binding']['key']==b['key'] and o['op']==bound['op']]
         if any(o.get('value')==bound['value'] for o in same):continue
         if REPLACE.search(sentence):
-            obligations=[o for o in obligations if o not in same or o['origin']=='decision']
+            retired=[o for o in same if o['origin']=='request']
+            retire(rules,retired,sentence,turn_id)
+            obligations=[o for o in obligations if o not in retired]
         if len(obligations)>=48:raise ValueError('本提案的数值限制过多，请合并重复条件。')
         obligations.append(dict(id=turn_id+'-'+str(i),text=sentence,origin='request',binding=b,**bound))
     if obligations:rules['obligations']=obligations
+    else:rules.pop('obligations',None)
     return rules
+
+
+def conflicts(rules):
+    """Find incompatible numeric bounds for the same explicitly bound quantity."""
+    groups={}
+    for row in rules.get('obligations',[]):
+        key=row.get('binding',{}).get('key')
+        if not key or row.get('op') not in SIGNS:continue
+        groups.setdefault((key,unit(row['binding']['unit'])),[]).append(row)
+    out=[]
+    for (key,units),rows in groups.items():
+        low=max((r['value'] for r in rows if r['op'] in ('ge','eq')),default=-math.inf)
+        high=min((r['value'] for r in rows if r['op'] in ('le','eq')),default=math.inf)
+        if low>high+1e-8:
+            out.append(dict(key=key,unit=units,label=rows[0]['binding']['label'],
+                            requirements=[r['id'] for r in rows],texts=[r['text'] for r in rows]))
+    return out

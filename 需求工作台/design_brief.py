@@ -1,7 +1,7 @@
 """Select short, grounded modeling advice. This module knows actions and interfaces, not products."""
 import ast, re,math
 from copy import deepcopy
-from design_kit import handbook as book,linkbook
+from design_kit import handbook as book,linkbook,skill_navigation
 from geometry import demand,OPS
 
 CUES=[
@@ -151,13 +151,13 @@ def select(context):
         named={r['request'].split('-')[0] for r in guide['metric']['rows'] if 'clearance' in r}
         refs=[r for r in refs if r.get('state')!='review' or r.get('role') not in ('countersunk','hex_nut') or r.get('key','').split('-')[0] not in named]
     if (existing or guide.get('route')=='separate') and 'assembly' not in tags:tags=['assembly',*tags[:2]]
-    return dict(mode=mode,**({'connections':guide} if guide else {}),skills=[dict(key=k,name=book.METHODS[k]['title'],
+    return dict(mode=mode,navigation=skill_navigation.navigation(dict(context,workshop={'connections':guide})),**({'connections':guide} if guide else {}),skills=[dict(key=k,path='skills/methods/'+k+'.json',name=book.METHODS[k]['title'],
                 use=book.METHODS[k]['use'],verify=book.METHODS[k]['check']) for k in tags],
                 references=refs,policy='图纸和明确原话优先于表值。choices 是备选，未定的用途或螺距不可静默补值。review 或 unresolved 不提供尺寸。连接库 metric 为独立核对的粗牙方案，未指定螺距时仅作可改建议。' if refs else '')
 
 def advice(kit):
     if not kit:return {}
-    return dict(skills=[dict(id=m['key'],label=m['name'],sources=book.METHODS[m['key']]['source']) for m in kit['skills']],
+    return dict(navigation=kit.get('navigation'),skills=[dict(id=m['key'],label=m['name'],sources=book.METHODS[m['key']]['source']) for m in kit['skills']],
                 references=kit['references'],**({'connections':linkbook.record(kit['connections'])} if kit.get('connections') else {}))
 
 HELP="""用户只说出完整产品时，先考虑常见的部件和连接方式。通常要装起来或有相对运动的产品主动分件，单一零件保持简单。主要实物不要融合成一块再添几件装饰。也不要把一件够用的简单物品复杂化。用户明确的范围优先。workshop.connections 是当前选到的连接手册。route=separate 须有互配组件，existing 沿用部件，single 只做整体，single_default 优先一件，open 按用途判断。常见意图可以先做可试调的版本，不要让用户来指定每个连接办法。
