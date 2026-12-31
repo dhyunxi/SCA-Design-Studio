@@ -1,5 +1,23 @@
 # 视觉能力测试
 
+## VIS-01当前结果（WIN-024，通过）
+
+验收脚本已改为从实际V1请求回执读取来源和输入版本，不依赖诊断模式的turns。`--reuse <已有阶段目录>`把旧记录复制到新的--out补齐产物，不导入或执行模型请求路径；`--stage b --baseline <已通过A目录>`在发送前核对A通过及配置一致。新调用开始前即保存非敏感配置，便于失败后恢复。原首轮A的非敏感配置依据未改写的原加密配置（文件修改时间早于原运行）补记，并与真实回执的模型/格式/推理档位核对，来源明确记录在恢复报告中。
+
+本轮新增4项诊断记录回归，连同原协议测试共19项通过。A在dist/vis01-real-20261230/a-recovered复用原请求和回答，6项通过，新增API请求0；原dist/vis01-real-20261230/a保持失败现场。B在独立空白项目中使用相同deepseek-flash配置、相同原始提示和reference.png上传名，完成1次真实调用，6项通过。
+
+A实际回答蓝方块/2红圆/左上与右下并排；B实际回答绿方块/3红圆/右侧上一下二。对照检查同提示、相同应用/模型/推理/输出配置、会话独立且均无旧设计、实际原图摘要与source_revision1均通过。总摘要dist/vis01-real-20261230/acceptance-report.json，每阶段review/comparison.json及evidence/recognition-review.json保留逐项判断。模型观察仍标unverified，独立验收判断另行记录，未提升为几何事实。
+
+包括原A在内共2次真实调用，本轮新增仅B的1次；两次格式重试均0。A输入8754/输出975/缓存输入384，B输入8750/输出937/缓存输入7552 tokens，缓存是输入子集，不重复相加或推算费用。加密配置保持，未读取.key、未输出密钥，扫描未发现明文。VIS-01通过只涵盖固定符号图识别/传输，不等于VIS-02–09、图像建模、界面或EXE通过。
+
+## VIS-01真实首次执行历史（WIN-023，停止现场保留）
+
+用户授权后在沙箱外新增run_vis01_real.py，先单独执行A，采用固定原话、reference.png上传名、sketch角色和空白项目。使用现有deepseek-flash本机加密配置，配置仅在内存使用，后续文件写入切换独立目录，没有读取.key或修改原配置。
+
+A完成一次真实携图调用，HTTP200、image_count=1、原图SHA与冻结A一致，格式重试0。模型实际描述蓝色方块在左上、两个红圆在右下水平并排，经原图对照内容正确。随后脚本第85行读取project.s['turns'][-1]失败；diagnose流程保留旧turns，将答复存入inspection/calls，因此空白会话的turns为空。这是验收脚本假设错误，不是模型识别或服务连接失败。
+
+已按遇错停止要求停止，未修正脚本、未重跑、未执行B。标准产物/measurements记录尚未补齐，不能宣称A完整阶段或VIS-01通过。实际响应和请求回执保存在dist/vis01-real-20261230/a/evidence/requests.json，项目中inspection也保留回答；execution-report.json和postmortem.json记录失败与A局部人工对照。停止后扫描15个本次文本产物，未发现明文密钥。未来需修正诊断模式记录读取，并保留本次失败，不能无声覆盖或反复收费重跑。
+
 ## Windows V2首版与离线检查（WIN-022）
 
 视觉分支已同步Windows建模成果。新增visual_evidence输出只用于实际附图的设计、blueprint、segment和edit_features请求，分别记录explicit_dimension、visible_shape、inference、unknown；slot关联真实请求图片，region采用左上原点归一化坐标。后端补充来源ID/版本/摘要/角色，目标parameters/features/components按最终提案核对。
