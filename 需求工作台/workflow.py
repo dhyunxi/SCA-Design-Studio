@@ -4,7 +4,7 @@ from copy import deepcopy
 from threading import Thread,RLock
 import os,json,uuid,re,time,hashlib,base64
 import model_api,provider_settings,geometry,criteria,capabilities,memory,variants,samples,execution,assets,timeline,review
-from design_kit import trial_view
+from design_kit import trial_view,task_control
 import outcome,decision_flow,commitments,foresight,planning,companion,previews,agent_loop,context_pack,milestones,requirement_state
 from geometry import demand
 ROOT=Path(os.environ.get('SCA_PROJECTS_DIR') or provider_settings.home()/'designs').resolve()
@@ -108,6 +108,16 @@ def verify_files(folder,a):
     for name,digest in a['hashes'].items():
         demand(hashlib.sha256((folder/name).read_bytes()).hexdigest()==digest,'构建文件已改变，请重新生成后再导出。')
 
+def export_entry(project,request):
+    from design_kit import model_state
+    state=project.s
+    saved=next((entry for entry in reversed(state['history'])
+                if entry['build']==request.get('build') and entry['number']==request.get('number')),None)
+    demand(saved is not None,'只可导出已核验并保存的版本。')
+    if 'model_reference' in request:model_state.validate(state,request['model_reference'],saved)
+    verify_files(project.dir/saved['build'],saved)
+    return saved
+
 def preflight(d,rules):
     graph={}
     geometry.compile_design(d,graph)
@@ -127,6 +137,7 @@ def refs(directory,state):
 
 def produce_verified(directory,draft,base,refs,force,watch,progress,continuation,log):
     """Only a fresh assistant candidate may be revised; manual builds can regenerate failed files once."""
+    import prebuild
     design=draft['design'];rules=draft.get('rules',{})
     previous=continuation.get('previous') or (base.get('hashes',{}).get('mesh.bin') if base else None)
     remaining=continuation.get('remaining',0)
@@ -157,9 +168,14 @@ def produce_verified(directory,draft,base,refs,force,watch,progress,continuation
                     return entry,error,dict(code='requirement',name='实物与要求不符',hint='可以查看候选，暂时不能保存。',retry='inspect')
                 raise outcome.DeliveryError(error,'requirement')
             verify_files(folder,entry)
+            task_control.observe(watch,'checking',prebuild.geometry_key(design),dict(ok=True))
             milestones.publish(watch,'file','已重新打开 STEP，核对了模型文件和预览。')
             return entry,'',None
         except (ValueError,ArithmeticError) as exc:
+            task_control.active(watch)
+            task_control.observe(watch,getattr(exc,'stage','checking'),prebuild.geometry_key(design),
+                                 dict(ok=False,kind=getattr(exc,'kind','') or type(exc).__name__,
+                                      detail=getattr(exc,'meta',None) or getattr(exc,'problem',None)))
             message=str(exc)[:640]
             issue=variants.explain_failure(exc,getattr(exc,'stage','checking'))
             reason=issue['code']
@@ -198,6 +214,7 @@ def produce_verified(directory,draft,base,refs,force,watch,progress,continuation
 
 class Project:
     def __init__(self,state):
+        self.control_budget=None
         self.s=state;self.dir=ROOT/state['id'];self.proc=None;self.stream=None;self.command=None;self.amend_input=None;self.resume_input=None
         if 'dialogue' not in state:state['dialogue']=timeline.initial(state)
         self.dir.mkdir(parents=True,exist_ok=True)
@@ -218,10 +235,12 @@ class Project:
         if payload['stage'] not in ACTIVE and (payload.get('draft') or {}).get('mode')!='compare':
             payload['trial_origin']=None
         if self.command and self.command.get('op') in ('save','discard','restore','sample'):
-            payload.update(repairs=0,retries=0,workpoint=None,blocked_draft=None)
+            payload.update(repairs=0,retries=0,workpoint=None,blocked_draft=None,task_checkpoint=None,repairpoint=None)
         if payload['stage'] in ('preview','clarify','proposed','saved') and not payload.get('error'):payload['blocked_draft']=None
         if payload['stage'] not in ACTIVE and 'before_trial' in s:
             payload.pop('before_trial',None)
+        from design_kit import model_state
+        payload['model_state']=model_state.project(payload)
         timeline.change(s,payload,self.command,self.stream,ACTIVE)
         previews.capture(s,payload,ACTIVE)
         write(self.dir/'project.json',payload)
@@ -232,7 +251,10 @@ class Project:
             if self.stream:self.stream.finish()
             self.proc=None
     def public(self):
-        s=deepcopy({k:v for k,v in self.s.items() if k not in ('preview_book','workpoint','blocked_draft')})
+        s=deepcopy({k:v for k,v in self.s.items() if k not in ('preview_book','workpoint','blocked_draft','task_checkpoint','repairpoint')})
+        from design_kit import model_state
+        s['model_state']=model_state.project(self.s)
+        s['model_reference']=model_state.reference(self.s)
         if self.s.get('workpoint') and s['stage']=='failed':s['can_resume']=True
         if self.amend_input and s['stage']=='modeling':s['can_amend']=True
         s['previews']=previews.listing(self.s)
@@ -242,7 +264,9 @@ class Project:
         if '几何差值与体积变化不一致' in s.get('error',''):
             s['issue']=variants.explain_failure(ValueError(s['error']),'checking')
             s['error']='上次核验时，几何差与体积读数不一致。尚不能确定是导出问题。'
-        for item in s['history']:item['report']=compressed(item['report'])
+        for item in s['history']:
+            item['model_reference']=model_state.reference(self.s,item)
+            item['report']=compressed(item['report'])
         s['active_decisions']=memory.active(s)
         s['effective_rules']=effective(s)
         origin=s.pop('trial_origin',None)
@@ -277,26 +301,37 @@ class Project:
         return s
     def live(self,job):return self.s['job']==job and self.s['stage'] in ACTIVE
     def run(self,job,work,provider=None,budget=None):
+        def ensure_active():
+            if not self.live(job):raise task_control.Cancelled()
+        def save_control():
+            with GUARD:
+                ensure_active()
+                old=self.s.get('task_checkpoint')
+                if old:self.s['task_checkpoint']=task_control.checkpoint(old['basis'],self.s['stage'],watch.budget)
+                write(self.dir/'project.json',self.s)
         def progress(stage):
             with GUARD:
-                demand(self.live(job),'任务已取消')
+                ensure_active()
                 if self.stream:self.stream.add(stage)
                 if stage!=self.s['stage']:
                     self.update(stage=stage)
+                    save_control()
                     if stage=='exporting':publish('file','实体已建好，正在导出 STEP。')
                     elif stage=='checking':publish('file','正在重新打开导出的 STEP，核对形状和尺寸。')
         def watch(proc):
             with GUARD:
                 if self.live(job):self.proc=proc
-                elif proc is not None:proc.kill()
+                else:
+                    if proc is not None and proc.poll() is None:proc.kill()
+                    raise task_control.Cancelled()
         def announce(phase,**info):
             with GUARD:
-                demand(self.live(job),'任务已停止。')
+                ensure_active()
                 if self.stream:self.stream.add(phase,**info)
         def reference(row,receipts,context):
             # A real drawing survives cancellation or an unsuccessful build in this dialogue.
             with GUARD:
-                demand(self.live(job),'任务已停止。')
+                ensure_active()
                 if self.resume_input is not None:
                     self.resume_input.update(inspiration=dict(id=row['id'],index=0))
                 pending=dict(self.s['pending_action'],reference_id=row['id'],context=timeline.info_for_context(context),
@@ -304,25 +339,35 @@ class Project:
                 self.update(pending_action=pending,calls=list(receipts),dialogue=self.s['dialogue']+[row])
         def publish(kind,text):
             with GUARD:
-                demand(self.live(job),'任务已停止。')
+                ensure_active()
                 if self.stream and self.stream.publish(kind,text):
                     self.s['pending_action']['notes']=self.stream.snapshot()['notes']
                     write(self.dir/'project.json',self.s)
         def checkpoint(state):
             with GUARD:
-                demand(self.live(job),'任务已停止。')
+                ensure_active()
                 self.s['workpoint']=dict(deepcopy(state),request=(self.resume_input or {}).get('text') or self.s['pending_action']['request'],
                                         inputs=deepcopy(self.resume_input or {}),
                                         guard=criteria.identity([self.s['locks'],effective(self.s),memory.active(self.s)]))
-                write(self.dir/'project.json',self.s)
+                save_control()
+        def repair_checkpoint(point):
+            with GUARD:
+                ensure_active()
+                self.s['repairpoint']=deepcopy(point)
+                save_control()
         def before_send(wait=330):
             with GUARD:
-                demand(self.live(job),'任务已停止。')
-                return watch.budget.spend(wait)
+                ensure_active()
+                try:return watch.budget.spend(wait)
+                finally:save_control()
         watch.budget=budget or agent_loop.Budget()
         watch.before_send=before_send
         watch.publish=publish
         watch.checkpoint=checkpoint
+        watch.ensure_active=ensure_active
+        watch.save_control=save_control
+        watch.repair_checkpoint=repair_checkpoint
+        watch.repair_point=deepcopy(self.s.get('repairpoint'))
         watch.reference=reference
         watch.announce=announce
         # Never put credentials in job state, the prompt, a receipt, or a project file.
@@ -335,10 +380,13 @@ class Project:
             except (OSError,ValueError,KeyError) as err:watch.desk_problem='本地工作区不可写。'+str(err)[:146]
         try:
             result=work(progress,watch)
+            task_control.active(watch)
             if watch.desk:
                 candidate=result.get('blocked_draft') or result.get('draft') or {}
                 try:
-                    local_work.archive(watch.desk,{} if result.get('error') else candidate,self.dir,(candidate.get('trace') or {}).get('rehearsal'))
+                    with GUARD:
+                        ensure_active()
+                        local_work.archive(watch.desk,{} if result.get('error') else candidate,self.dir,(candidate.get('trace') or {}).get('rehearsal'))
                 except (OSError,ValueError,KeyError,TypeError) as exc:
                     watch.desk_problem='本机对话已保留，但未能同步到工作区。'+str(exc)[:126]
                 if candidate and (not candidate.get('build') or not result.get('error')):
@@ -350,6 +398,7 @@ class Project:
             if watch.desk_problem:publish('scope',watch.desk_problem)
             with GUARD:
                 if self.live(job):
+                    save_control()
                     result.setdefault('turns',memory.update_turns(self.s,job,'returned'))
                     proceed=result.pop('continue_build',False)
                     keep_after_check=result.pop('keep_after_check',False)
@@ -374,10 +423,18 @@ class Project:
         except Exception as exc:
             with GUARD:
                 if self.live(job):
+                    save_control()
                     issue=variants.explain_failure(exc,self.s['stage'])
                     self.update(stage='failed',error=str(exc)[:1250],issue=issue,
                         turns=memory.update_turns(self.s,job,'failed'),recovery=getattr(exc,'recovery',None))
-    def launch(self,stage,work,entry,provider=None,budget=None,amend_input=None,resume_input=None,**kw):
+    def launch(self,stage,work,entry,provider=None,budget=None,amend_input=None,resume_input=None,resume_control=False,**kw):
+        state=dict(self.s,**kw)
+        basis=criteria.identity([{k:entry.get(k) for k in ('op','request','mode','delivery','sources','answer_to')},
+                                 (current(state) or {}).get('design'),state['locks'],effective(state),memory.active(state),geometry.SDK])
+        old=self.s.get('task_checkpoint')
+        recovered=task_control.restore(old,basis) if resume_control and old else None
+        budget=budget or agent_loop.Budget(recovered)
+        self.control_budget=budget
         job=uid()
         self.amend_input=amend_input
         self.resume_input=deepcopy(resume_input or amend_input)
@@ -385,7 +442,8 @@ class Project:
         if provider:entry.update(model=provider.model,provider=provider.name)
         self.stream=timeline.Live(job,'queued' if stage=='building' else 'context')
         if kw.get('turns') and kw['turns'][-1].get('outcome')=='running':kw['turns'][-1]['job']=job
-        self.update(stage=stage,error='',issue=None,job=job,pending_action=entry,**kw)
+        self.update(stage=stage,error='',issue=None,job=job,pending_action=entry,
+                    task_checkpoint=task_control.checkpoint(basis,stage,budget),repairpoint=self.s.get('repairpoint') if recovered else None,**kw)
         Thread(target=self.run,args=(job,work,provider,budget),daemon=True).start()
     def action(self,b,*,continuation=None):
         with GUARD:
@@ -394,6 +452,9 @@ class Project:
             finally:self.command=None
     def _act(self,b,continuation=None,previous_parts=None):
         s=self.s;op=b['op'];a=current(s)
+        if continuation is None and op!='stop':
+            from design_kit import model_state
+            model_state.validate_edit(s,b)
         if op in ('generate','amend','progress') and (a or s['stage'] in ACTIVE or s.get('error')) and trial_view.question(b) and not decision_flow.prompt_id(s):
             message=trial_view.status(s,self.stream)
             if s['stage'] in ACTIVE:
@@ -423,6 +484,8 @@ class Project:
             return self._act(dict(restart,revision=s['revision']),previous_parts=old)
         if op=='stop':
             demand(s['stage'] in ACTIVE and b.get('job')==s['job'],'任务已结束。')
+            if self.control_budget and s.get('task_checkpoint'):
+                s['task_checkpoint']=task_control.checkpoint(s['task_checkpoint']['basis'],s['stage'],self.control_budget)
             if self.proc is not None and self.proc.poll() is None:self.proc.kill()
             self.proc=None
             self.update(stage='failed',job='',issue=None,draft=s.get('before_trial',s['draft']),turns=memory.update_turns(s,s['job'],'stopped'),
@@ -960,7 +1023,7 @@ class Project:
                 if answer_to:resume_input['reply_to']=answer_to
                 if not (answer_to or bundled or selected):restart=resume_input
             self.launch('modeling',propose,timeline.request_entry(turn,context),provider=provider,amend_input=restart,
-                        resume_input=resume_input,turns=old_turns if mode=='diagnose' else old_turns+[turn],**extra);return
+                        resume_input=resume_input,resume_control=bool(checkpoint),turns=old_turns if mode=='diagnose' else old_turns+[turn],**extra);return
         if op=='build':
             demand(a and not a['design']['questions'],'需要先补充要求。')
             demand(b.get('mode','revise') in ('compare','revise'),'诊断不建模，请先选择试调或修改提案。')
@@ -1057,7 +1120,7 @@ class Project:
                 turn.append(dict(id=uid(),request=description,mode='compare',at=now(),outcome='running',joint_change=refit))
             elif draft['mode']=='compare' and not edits:
                 turn.append(dict(id=uid(),request='按当前参数试调',mode='compare',at=now(),outcome='running',spec=b.get('spec')))
-            self.launch('building',rebuild,timeline.build_entry(turn[-1] if turn else {},draft,changes),provider=continuation[0] if continuation else None,budget=continuation[2] if continuation and len(continuation)>2 else None,build_attempts=[],draft=draft,turns=turn,inspection=None,retries=retries,repairs=0 if edits else s.get('repairs',0),**rollback);return
+            self.launch('building',rebuild,timeline.build_entry(turn[-1] if turn else {},draft,changes),provider=continuation[0] if continuation else None,budget=continuation[2] if continuation and len(continuation)>2 else None,resume_control=not continuation and not edits and not refit and s['stage']=='failed',build_attempts=[],draft=draft,turns=turn,inspection=None,retries=retries,repairs=0 if edits else s.get('repairs',0),**rollback);return
         raise ValueError('未知操作')
 
 projects={}

@@ -157,6 +157,26 @@ def blocked_across(first,second,bb1,bb2,exclude=None):
             return dict(axis=AX[i],probe_mm=delta)
     return None
 
+def sliding_guide(first,second,bb1,bb2,axis):
+    """Evidence of an enclosed prismatic guide, independent of a declared joint.
+
+    Require real opposing stock on both transverse axes using the same bounded
+    probes as blocked_across. Loose stock in a cavity or a single nearby wall
+    is insufficient. This only establishes the initial guide; fit() must still
+    check collisions and the complete declared travel.
+    """
+    spans=[min(bb1[i+3],bb2[i+3])-max(bb1[i],bb2[i]) for i in range(3)]
+    if min(spans)<=TOL:return None
+    transverse=[]
+    for i in range(3):
+        if i==axis:continue
+        delta=round(min(4.,max(.5,spans[i]*.10)),4)
+        hits=[ac.common(ac.move(first,unit(i,d)),second) for d in [-delta,delta]]
+        if any(hit<=EPS for hit in hits):return None
+        transverse.append(dict(axis=AX[i],probe_mm=delta,
+                               material_mm3=[round(hit,6) for hit in hits]))
+    return dict(kind='sliding_guide',axis=AX[axis],transverse=transverse)
+
 def stop_test(body,body2,meaning):
     # Check only rigid material blocking the stated pull. A real release would require deflection.
     choice=re.search(r'([+-]?)([XYZ])',meaning,re.I)

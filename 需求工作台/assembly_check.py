@@ -204,14 +204,21 @@ def fit(parts,bodies,fast=False,*,design=None,planning=False,rules=None):
         key,other=row['id'],row['parent']
         distance=clearance(bodies[key],bodies[other])
         separated=any(min(bb[key][i+3],bb[other][i+3])<max(bb[key][i],bb[other][i])-.001 for i in range(3))
+        guide=None
+        if (distance>.001 and row['axis']!='fixed' and row['travel']>.001
+                and row.get('rotation_axis','none')=='none'):
+            from design_kit import linkfit
+            guide=linkfit.sliding_guide(bodies[key],bodies[other],bb[key],bb[other],
+                                      'XYZ'.index(row['axis'][-1]))
         external=None
         if distance>.001 and separated:
             from design_kit import mounting
             external=mounting.shared(key,other,by,bodies,bb,profile,(design or {}).get('interface_policy',{}))
             if not external:bad(key,other,distance,'detached')
-        if distance<=.001 or external:connect(key,other)
+        if distance<=.001 or external or guide:connect(key,other)
         linked.append(dict(a=key,b=other,distance_mm=round(distance,6),touching=distance<=.001))
         if external:linked[-1]['external_support']=external
+        if guide:linked[-1]['sliding_guide']=guide
         axis=row['axis']
         if axis=='fixed':continue
         vec=[0.,0.,0.]

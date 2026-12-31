@@ -1,12 +1,15 @@
-"""M2 offline checks. SDK demand and Windows disk boundary are isolated in Desk tests.
+"""M2 offline checks. SDK demand and Desk disk access are isolated in Desk tests.
 
-The portable safe() adapter is restricted to temporary directories; these tests do
-not establish Windows path handling, LLM selection quality or CAD correctness.
+The navigation boundary check uses a real Windows directory junction, or a
+directory symlink on POSIX. The Desk safe() adapter remains restricted to
+temporary directories. These checks do not establish LLM or CAD correctness.
 """
 from copy import deepcopy
 import importlib.util
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import types
@@ -112,20 +115,49 @@ class NavigationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '没有固定摘要'):
             self.lib._read_source('agentcad:holes')
 
-    def test_missing_oversized_and_linked_sources_fail(self):
+    def test_missing_source_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.lib.base = Path(directory)
+            with self.assertRaisesRegex(ValueError, '本地未提供'):
+                self.lib._read_source('agentcad:holes')
+
+    def test_oversized_source_fails(self):
         with tempfile.TemporaryDirectory() as directory:
             self.lib.base = Path(directory)
             path = self.lib.base / 'sources/agentcad/holes/guide.md'
-            with self.assertRaisesRegex(ValueError, '本地未提供'):
-                self.lib._read_source('agentcad:holes')
             path.parent.mkdir(parents=True)
             path.write_bytes(b'x' * (512 * 1024 + 1))
             with self.assertRaisesRegex(ValueError, '超过512KB'):
                 self.lib._read_source('agentcad:holes')
-            path.unlink()
-            path.symlink_to(nav.BASE / 'sources/agentcad/holes/guide.md')
-            with self.assertRaisesRegex(ValueError, '不能离开'):
-                self.lib._read_source('agentcad:holes')
+
+    def test_directory_link_outside_library_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            self.lib.base = root / 'library'
+            link = self.lib.base / 'sources/agentcad/holes'
+            link.parent.mkdir(parents=True)
+            target = root / 'outside'
+            target.mkdir()
+            source = nav.BASE / 'sources/agentcad/holes/guide.md'
+            expected = source.read_bytes()
+            (target / 'guide.md').write_bytes(expected)
+            if os.name == 'nt':
+                subprocess.run(['cmd.exe', '/d', '/c', 'mklink', '/J', str(link), str(target)],
+                               check=True, capture_output=True)
+            else:
+                link.symlink_to(target, target_is_directory=True)
+            try:
+                self.assertEqual(link.resolve(), target)
+                self.assertFalse((link / 'guide.md').resolve().is_relative_to(self.lib.base))
+                with self.assertRaisesRegex(ValueError, '不能离开'):
+                    self.lib._read_source('agentcad:holes')
+            finally:
+                # Remove only the temporary link, never recurse through its target.
+                if os.name == 'nt':
+                    link.rmdir()
+                else:
+                    link.unlink()
+            self.assertEqual((target / 'guide.md').read_bytes(), expected)
 
     def test_missing_repair_section_is_not_a_success(self):
         with patch.object(self.lib, '_read_source', return_value=('# Unrelated\n', {})):
