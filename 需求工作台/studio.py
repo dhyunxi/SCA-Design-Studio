@@ -107,6 +107,8 @@ class Studio(server.Local):
                         rules=source['effective_rules']
                     else:
                         source=p.s
+                        from design_kit import model_state
+                        model_state.validate_edit(source,b)
                         demand(source['stage'] not in wf.ACTIVE,'请等本轮工作完成。')
                         rules=wf.effective(source)
                     demand(b.get('revision')==source['revision'],'当前设计已变化，请重新打开试调。')
@@ -142,9 +144,13 @@ class Studio(server.Local):
                 if op=='fork':return self.answer(previews.fork(p.s,b.get('previewKey'),b.get('values',{})))
                 demand('previewKey' not in b,'历史预览只能试调，请另开对话继续。')
                 if op=='local-build':
+                    from design_kit import model_state
+                    model_state.validate_edit(p.s,b)
                     return self.answer(dict(allowed=p.s['revision']==b.get('revision') and wf.local_rebuild(p.s,b)))
                 if op=='context':return self.answer(timeline.describe(p.s,b))
                 if op=='matrix':
+                    from design_kit import model_state
+                    model_state.validate_edit(p.s,b)
                     demand(b.get('revision')==p.s['revision'],'当前版本已变，请重新打开设计表。')
                     a=wf.current(p.s)
                     demand(a and not a['design'].get('questions'),'请先完成提案。')
@@ -155,9 +161,8 @@ class Studio(server.Local):
                 if op=='mesh':
                     if 'mesh.bin' in v.get('hashes',{}):demand(execution.verified(base,'mesh.bin',v['hashes']),'显示网格与当前版本不符，请重新建模。')
                     return self.answer(dict(faces=v['report']['faces'],bytes=wf.base64.b64encode((base/'mesh.bin').read_bytes()).decode()))
-                saved=next((x for x in reversed(p.s['history']) if x['build']==v['build'] and x['number']==b.get('number')),None)
-                demand(saved is not None,'只可导出已核验并保存的版本。')
-                wf.verify_files(base,saved)
+                saved=wf.export_entry(p,b)
+                base=p.dir/saved['build']
                 if op=='zip':receipt=wf.review.receipt(p.s,saved)
             if op=='native':return self.answer(dict(url=native(base)))
             if op=='step':return self.answer((base/'model.step').read_bytes(),'application/octet-stream')
@@ -176,6 +181,8 @@ class Studio(server.Local):
                            '```powershell','sca run model.py --no-cache --out rebuilt.scadpkg',
                            'sca export rebuilt.scadpkg --format step --output-dir result','```','',
                            '原始 STEP 和 verification.json 对应交付时的参数。更改尺寸后请核对 result 里的新实体和连接处。']
+                    notes+=['','requirements.txt固定原构建的SimpleCADAPI版本；delivery-manifest.json记录文件摘要和保存版本。',
+                            '源码改变后，包内旧摘要和检查结论仍只对应原交付版本，不代表新模型已经验证。']
                     if multi:
                         notes+=['','## 装配清单','']+[f"- {part['label']}（{part['id']}）" for part in saved['design']['components']]
                         links=saved['report'].get('assembly',{}).get('interfaces',[])
@@ -199,6 +206,8 @@ class Studio(server.Local):
                     z.writestr('装配重建.md' if multi else '零件重建.md','\n'.join(notes)+'\n')
                     z.writestr('session.json',json.dumps(receipt,ensure_ascii=False,indent=2))
                     z.writestr('design.json',json.dumps(saved,ensure_ascii=False,indent=2))
+                    from design_kit import model_state
+                    z.writestr('model-reference.json',json.dumps(model_state.reference(p.s,saved),ensure_ascii=False,indent=2))
                     z.writestr('evidence.json',json.dumps(dict(build=saved['build'],version=saved['number'],
                            decisions=saved.get('decisions',[]),rules=saved.get('rules',{}),
                            criteria=saved['report'].get('criteria'),pair=saved['report'].get('pair'),
@@ -207,7 +216,9 @@ class Studio(server.Local):
                             motions=saved['report'].get('assembly',{}).get('motions',[]),delivery=saved.get('receipt',{}),
                            interface_methods=saved['report'].get('assembly',{}).get('interface_methods',[]),
                            workflow=saved.get('trace',{})),ensure_ascii=False,indent=2))
-                return self.answer(buf.getvalue(),'application/zip')
+                from design_kit import delivery,model_state
+                package=delivery.add_manifest(buf.getvalue(),saved,model_state.reference(p.s,saved))
+                return self.answer(package,'application/zip')
             raise ValueError('不支持的请求')
         except (ConnectionAbortedError,ConnectionResetError,BrokenPipeError):pass
         except Exception as e:self.answer(dict(error=timeline.public_error(e)),status=422)

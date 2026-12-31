@@ -67,6 +67,12 @@ def explain_failure(exc,stage):
     why=str(exc)
     kind=getattr(exc,'kind','')
     meta=getattr(exc,'meta',{}) or {}
+    failure=getattr(exc,'failure',None)
+    if isinstance(failure,dict) and failure.get('schema_version')==1 and not failure.get('model_repair_allowed'):
+        category=failure.get('category')
+        return dict(code='uncertain' if category=='validation' else 'runtime',name=failure['title'],
+                    hint=failure['next_action'],retry='build' if category in ('timeout','execution') else 'inspect',
+                    failure=failure)
     if meta.get('code')=='motion':
         return dict(code='geometry',name=meta['title'],part=meta.get('part'),
                     hint='请确认是绕轴转动还是沿直线移动。直线移动还需要行程。',retry='adjust')
