@@ -3,7 +3,7 @@ from pathlib import Path
 from copy import deepcopy
 from threading import Thread,RLock
 import os,json,uuid,re,time,hashlib,base64
-import model_api,provider_settings,geometry,criteria,capabilities,memory,variants,samples,execution,assets,timeline,review,visual_input
+import model_api,provider_settings,geometry,criteria,capabilities,memory,variants,samples,execution,assets,timeline,review,visual_input,visual_evidence
 from design_kit import trial_view,task_control
 import outcome,decision_flow,commitments,foresight,planning,companion,previews,agent_loop,context_pack,milestones,requirement_state
 from geometry import demand
@@ -255,6 +255,9 @@ class Project:
         from design_kit import model_state
         s['model_state']=model_state.project(self.s)
         s['model_reference']=model_state.reference(self.s)
+        candidate=current(s)
+        if candidate and (candidate.get('trace') or {}).get('visual_evidence'):
+            s['visual_evidence']=visual_evidence.view(candidate['trace']['visual_evidence'],candidate['design'],visual_evidence.latest_manifest(self.s),self.s['id'])
         if self.s.get('workpoint') and s['stage']=='failed':s['can_resume']=True
         if self.amend_input and s['stage']=='modeling':s['can_amend']=True
         s['previews']=previews.listing(self.s)
@@ -802,6 +805,7 @@ class Project:
             if context.get('component_scope'):trace['component_scope']=context['component_scope']
             original=starting_point(s)
             locks=deepcopy(s['locks']);calls=list(s['calls'])
+            visual_call_start=len(calls)
             def propose(progress,watch):
                 watch.rules=rules
                 if getattr(watch,'desk',None):
@@ -990,6 +994,10 @@ class Project:
                         return dict(stage='failed',blocked_draft=failed_copy,error=err,issue=issue,calls=calls,
                             turns=deepcopy(old_turns)+[dict(turn,outcome='failed')],recovery=None)
                 draft=entry(d,locks,next_rules,turn_mode)
+                evidence=visual_evidence.assemble(calls[visual_call_start:],d,context.get('visual_input'),s['id'])
+                if evidence:trace['visual_evidence']=evidence
+                elif a and (a.get('trace') or {}).get('visual_evidence'):
+                    trace['visual_evidence']=deepcopy(a['trace']['visual_evidence'])
                 draft.update(preserve=keep,graph=graph,trace=trace,**frame)
                 if (a and resume_error and not d['questions'] and not resume_candidate and
                     ((resume_issue or {}).get('code') in ('geometry','constraints','result','requirement','uncertain')

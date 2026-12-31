@@ -3,6 +3,7 @@ import base64, http.client, json, os, re, socket, ssl, subprocess, threading, ti
 from dataclasses import replace
 import provider_settings as settings
 import visual_input
+import visual_evidence
 from model_contract import prompt, SCHEMA, REPAIR_SCHEMA, PLAN_SCHEMA, IDEA_SCHEMA
 from proposal_io import PublicPreview, notify, decode, schema_hint, ResponseError
 
@@ -352,6 +353,8 @@ def infer(data,image=None,watch=lambda p:None):
     try:
         result,metrics=_infer(data,packed,watch,profile,audit)
         audit.update(status='response_received',reported_model=metrics.get('model'))
+        rows=result.pop('visual_evidence',[])
+        if audit['image_count'] or rows:metrics['visual_evidence']=visual_evidence.capture(rows,audit)
         if audit['image_count'] or data.get('visual_input'):metrics['visual_input']=audit
         return result,metrics
     finally:

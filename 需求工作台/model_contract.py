@@ -84,15 +84,22 @@ EDIT_SCHEMA=obj(action=enum('patch','read','full','clarify'),summary=S,read=many
 WORK=obj(work=many(obj(tool=enum('list_files','read_file','search_files','write_file','edit_file','command','rules','project'),ids=many(S))))
 TASK_SCHEMAS={'project_work':WORK,'edit_features':EDIT_SCHEMA,'repair_structure':REPAIR_SCHEMA,'next_plan':PLAN_SCHEMA,'compare_ideas':IDEA_SCHEMA,
               'blueprint':BLUEPRINT,'segment':SEGMENT}
+VISUAL_EVIDENCE=many(obj(id=S,slot=dict(type='number'),kind=enum('explicit_dimension','visible_shape','inference','unknown'),
+                         text=S,quote=S,region=many(dict(type='number')),parameters=many(S),features=many(S),components=many(S)))
 
 def schema_for(data):
     base=TASK_SCHEMAS.get(data.get('task'),SCHEMA)
+    if (data.get('visual_input') or {}).get('images') and data.get('task') in (None,'','blueprint','segment','edit_features'):
+        base=obj(**base['properties'],visual_evidence=VISUAL_EVIDENCE)
     if not data.get('workspace') or data.get('task') in ('repair_structure','project_work'):return base
     return obj(work=many(obj(tool=enum('list_files','read_file','search_files','write_file','edit_file','command','rules'),ids=many(S))),**base['properties'])
 
 def prompt(data):
     from design_kit.local_work import GUIDE as tools
     guide=''
+    if (data.get('visual_input') or {}).get('images') and data.get('task') in (None,'','blueprint','segment','edit_features'):
+        from visual_evidence import GUIDE
+        guide=GUIDE+'\n'
     if data.get('task')=='project_work':
         from design_kit.commands import HELP
         return ('你在 SimpleCAD 工作台内负责完成建模之前用户指定的本地操作。只输出下一批 work，最多四项，按次序真实执行，结果返回前不能猜。'
@@ -104,7 +111,7 @@ def prompt(data):
         flow=('用 action=inspect、tools 请求工作区操作，修改 src/features.sca 用 action=patch、tools=[edit_file]。'
               if data.get('task')=='repair_structure' else
               '如需执行本地工具，在 work 返回至多三条操作，本次其他字段填空值或合法默认值，工具结果返回后接着原任务。资料充足就直接完成，work=[]。')
-        guide=flow+'\n'+tools+'\n'
+        guide+=flow+'\n'+tools+'\n'
         if data.get('local_results'):
             guide+='sca run 输出中 linked_dimensions 的 value 和 trial 分别为原值和试值，来自项目的联动定义。如与脚本口径不同，核对后解释差别。'
             guide+='local_results 是工作台刚在本轮按你要求实际执行的命令和文件操作。按记录如实回答，禁止称为历史结果。sca check 只验代码，sca run 另行试建，measured 来自已核对的版本。\n'

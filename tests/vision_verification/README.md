@@ -1,5 +1,15 @@
 # 视觉能力测试
 
+## Windows V2首版与离线检查（WIN-022）
+
+视觉分支已同步Windows建模成果。新增visual_evidence输出只用于实际附图的设计、blueprint、segment和edit_features请求，分别记录explicit_dimension、visible_shape、inference、unknown；slot关联真实请求图片，region采用左上原点归一化坐标。后端补充来源ID/版本/摘要/角色，目标parameters/features/components按最终提案核对。
+
+结构合法且可追踪时仍是linked_unverified/interpretation=unverified，不代表识别正确，不提升为确认尺寸或几何检查通过。错误槽位、非法区域、缺尺寸原文等记录拒绝；旧图、旧模型、跨项目、缺目标分别标记失效。无图请求不能创建“本轮看图”证据，旧记录不会冒充新识别。
+
+`python -B -m unittest discover -s tests -p 'test_v*.py'`覆盖25项V1（含新增入口关联）与17项V2；Windows另有2项public只读/失效集成回归。完整Windows83、M1/M2/V1/V2共92、视觉协议15、建模比较器5共195项通过，两套协议有效。所有模拟观察仅测试记录逻辑，本轮模型调用0；真实VIS-01至09仍为not_run。
+
+运行证据及代码摘要在dist/vision-v2-20261230/regression-report.json。public增加visual_evidence投影，原始记录在trace.visual_evidence；桌面包收集清单已加入新模块，但没有构建或验证EXE。现有验收协议不因首版字段而放宽，真实观察仍须按ACCEPTANCE/EVIDENCE映射与人工/几何独立复核。
+
 测试分两层：原有V1接口回归，以及覆盖视觉路线V1–V5的端到端协议。下方保留最小看图说明；新增端到端用例均为 `not_run`，当前功能尚未覆盖的项目应如实记录缺项。
 
 | 资料 | 用途 |

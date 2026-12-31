@@ -284,6 +284,18 @@ class TransportTests(unittest.TestCase):
             self.api.infer(data, ('png', A), self.watch)
         self.con.request.assert_not_called()
 
+    def test_v2_observations_bind_actual_receipt_and_leave_design_fields(self):
+        claim=dict(id='shape',slot=1,kind='visible_shape',text='可见轮廓',quote='',region=[0,0,1,1],
+                   parameters=[],features=[],components=[])
+        response=dict(title='测试',visual_evidence=[claim])
+        with patch.object(self.api,'_infer',return_value=(response,{'model':'offline-stub'})):
+            answer,metrics=self.api.infer({},('png',A),self.watch)
+        self.assertNotIn('visual_evidence',answer)
+        observation=metrics['visual_evidence']['rows'][0]
+        self.assertEqual(observation['source']['sha256'],visual.sha(A))
+        self.assertEqual(observation['request_id'],metrics['visual_input']['id'])
+        self.assertEqual(observation['interpretation'],'unverified')
+
     def test_saved_source_flows_to_actual_request_receipt(self):
         geometry = types.SimpleNamespace(demand=demand)
         memory = load('v1_flow_memory', 'memory.py', {'geometry':geometry})
