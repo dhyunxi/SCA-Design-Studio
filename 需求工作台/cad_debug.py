@@ -1,5 +1,6 @@
 """Short-lived CAD debugging state. Only observations and public actions enter a turn."""
 from design_kit import repair_book
+from copy import deepcopy
 import cad_probe
 
 DEBUG_GUIDE="""你在工作台的返修模式中。原任务请查 open_brief 与 design.requirements。“继续”指接手失败的设计。先找最早出错的构造及其依赖，再对照实际几何解决根因。prior 中的测量只适用于对应版本。保持功能、独立部件、运动和尺寸关联。禁止靠删功能、撤检查或只改文字通过。
@@ -86,7 +87,8 @@ def prepare_history(rows):
 
 def stamp(d,rules,ctx):
     import criteria
-    return criteria.identity(dict(geometry={k:d.get(k) for k in ('features','parameters','components','checks','probes','retained','interface_policy')},
+    return criteria.identity(dict(geometry={k:d.get(k) for k in ('features','parameters','components','checks','probes','retained','interface_policy',
+                                                               'readouts','requirements','base_parts','fit_checks','part_tests','joinery')},
                                   locked=ctx.get('locked',{}),rules=rules))
 
 def reopen(previous,d,ctx,rules,guard):
@@ -94,8 +96,10 @@ def reopen(previous,d,ctx,rules,guard):
     from prebuild import apply_patch,geometry_key
     import motion_contract
     point=(previous or {}).get('checkpoint')
-    if not point or point.get('stamp')!=stamp(d,rules,ctx) or len(point['edits'])>12:return None
-    trial=d;seen={geometry_key(trial)}
+    if (not isinstance(point,dict) or point.get('stamp')!=stamp(d,rules,ctx)
+        or not isinstance(point.get('edits'),list) or len(point['edits'])>12
+        or not isinstance(point.get('history'),list) or not isinstance(point.get('candidate'),str)):return None
+    trial=deepcopy(d);seen={geometry_key(trial)}
     try:
         for step in point['edits']:
             if step['action']=='local_motion':trial=motion_contract.correct(trial,ctx)[0]
@@ -110,4 +114,4 @@ def reopen(previous,d,ctx,rules,guard):
         if geometry_key(trial)!=point['candidate']:return None
     except (KeyError,TypeError,ValueError,SyntaxError,ArithmeticError):
         return None
-    return trial,point['edits'],point['history'],seen
+    return trial,deepcopy(point['edits']),deepcopy(point['history']),seen

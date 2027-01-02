@@ -5,7 +5,7 @@ import os,sys,json,tempfile,traceback,math,ast,hashlib,time
 import geometry,execution,criteria,design_brief,motion_contract,context_pack,milestones
 from geometry import demand
 
-from design_kit import rulebook
+from design_kit import rulebook,failure_state,task_control
 LIMIT=rulebook.MAX_REPAIRS
 def native(job):
     """Run in the same time-bounded child as formal SCA, not in the UI process."""
@@ -88,7 +88,7 @@ def native(job):
         if evidence:report['cut_measurements']=evidence
         report['ok']=True
     except Exception as err:
-        report.update(ok=False,error=str(err)[:520],kind=type(err).__name__,detail=getattr(err,'meta',None) or getattr(err,'problem',None))
+        report.update(ok=False,error=str(err)[:520],kind=type(err).__name__,detail=getattr(err,'meta',None) or getattr(err,'problem',None),failure=failure_state.exception(err,'rehearsing'))
         try:report['observations']=gather(d,report,observed,assembled)
         except Exception as diagnostic:report['observation_error']=type(diagnostic).__name__
         if assembled.get('rows') and assembled.get('bodies') and not report.get('join_plan'):
@@ -106,8 +106,10 @@ def rehearse(d,rules,watch=lambda p:None,*,review_suggestions=False,joint_change
             stats=execution.runner.run(job,lambda stage:None,watch)
             result=json.loads((Path(tmp)/'prebuild.json').read_text(encoding='utf8'))
             if stats.get('restarts'):result.update(restarts=stats['restarts'],interrupted_at=stats['interrupted_at'])
+    except (task_control.Cancelled,task_control.NoProgress):raise
     except Exception as exc:
-        result=dict(ok=False,error=str(exc)[:480],kind=type(exc).__name__,detail=getattr(exc,'meta',None) or getattr(exc,'problem',None))
+        result=dict(ok=False,error=str(exc)[:480],kind=type(exc).__name__,error_kind=getattr(exc,'kind',''),
+                    detail=getattr(exc,'meta',None) or getattr(exc,'problem',None),failure=failure_state.exception(exc,'rehearsing'))
     result['seconds']=round(time.monotonic()-begin,3)
     return result
 
@@ -128,6 +130,7 @@ def failure(run):
     why=trial_view.details(last) or '未通过实体检查。'
     if last.get('rejected') and last.get('action')!='need_choice':why+=' 本次修正未生效。'+last['rejected']
     err=ValueError(why[:760])
+    err.failure=failure_state.report(raw)
     if raw.get('detail'):err.meta=raw['detail']
     return err
 
@@ -292,6 +295,7 @@ def resolve(d,ctx,rules,watch,invoke,guard,*,limit=LIMIT,known_issue=None,previo
     if promises:d=dict(d,_cut_declarations=promises)
     limit=max(0,limit)
     edits=[];prior=[]
+    previous=previous or getattr(watch,'repair_point',None)
     resumed=cad_debug.reopen(previous,d,ctx,rules,guard) if previous else None
     if resumed:
         d,edits,prior,seen=resumed
@@ -310,6 +314,10 @@ def resolve(d,ctx,rules,watch,invoke,guard,*,limit=LIMIT,known_issue=None,previo
     def recheck(c):
         return rehearse(c,rules,watch,review_suggestions=True)
     for turn in range(limit+4):
+        task_control.active(watch)
+        if hasattr(watch,'repair_checkpoint'):
+            watch.repair_checkpoint(dict(checkpoint=dict(stamp=cad_debug.stamp(original,rules,ctx),candidate=geometry_key(d),
+                                    edits=deepcopy(edits),history=cad_debug.prepare_history(prior+attempts))))
         if hasattr(watch,'announce'):watch.announce('rehearsing')
         try:
             guard(d)
@@ -319,10 +327,11 @@ def resolve(d,ctx,rules,watch,invoke,guard,*,limit=LIMIT,known_issue=None,previo
         sig=signature(d)
         r,eligible=rc.version_context(d,original,r,ctx,rules,pending)
         r['editable']=eligible
+        r['failure']=failure_state.report(r)
         attempts.append(dict(version=sig,check=r))
         head=attempts[-1]
         if edits and not r['ok']:head['change']=cad_debug.delta(prior+attempts[:-1],r)
-        if r.get('kind') in ('protected','BuildFailure','UncertainGeometry'):
+        if (not r['ok'] and not r['failure']['model_repair_allowed']) or r.get('kind') in ('protected','BuildFailure','UncertainGeometry'):
             milestones.issue(watch,d,r)
             break
         auto=rc.normalize_span(d,eligible,r,bool(edits or pending)) if limit else None
@@ -369,6 +378,7 @@ def resolve(d,ctx,rules,watch,invoke,guard,*,limit=LIMIT,known_issue=None,previo
                     if checks:
                         d.setdefault('estimate_history',[]).append(dict(original={x['metric']:x['target'] for x in original['checks']},
                               terms={x['metric']:x['target'] for x in d['checks']},evidence=audit))
+                    task_control.observe(watch,'rehearsing',geometry_key(d),r)
                     accepted=True
                     break
                 if not ok:
@@ -386,6 +396,7 @@ def resolve(d,ctx,rules,watch,invoke,guard,*,limit=LIMIT,known_issue=None,previo
                         r['detail']=first.get('detail') or {}
                         milestones.publish(watch,'problem','换一组尺寸时发现，'+first['issue'][:120]+'正在核对关联部件。')
                     elif head.get('local_rejection'):r['error']=head['local_rejection']
+        task_control.observe(watch,'rehearsing',geometry_key(d),r)
         if not r.get('failed_sample') and not r.get('control'):milestones.issue(watch,d,r)
         if not local_motion and (r.get('detail') or {}).get('code')=='motion':
             fixed=motion_contract.correct(d,ctx)
@@ -428,6 +439,7 @@ def resolve(d,ctx,rules,watch,invoke,guard,*,limit=LIMIT,known_issue=None,previo
         # Inspecting or rejecting a patch does not change geometry or require a second rebuild.
         progress=False
         while len(receipts)<limit:
+            task_control.active(watch)
             row=attempts[-1]
             if hasattr(watch,'announce'):watch.announce('repairing_shape')
             try:
@@ -441,7 +453,9 @@ def resolve(d,ctx,rules,watch,invoke,guard,*,limit=LIMIT,known_issue=None,previo
                 if query.get('strategy'):row['strategy']=query['strategy']
                 row['manual']=query['manual']['source']
                 patch,cost=invoke(query,None,watch)
+                task_control.active(watch)
                 receipts.append(cost)
+            except (task_control.Cancelled,task_control.NoProgress):raise
             except Exception as err:
                 row['rejected']=str(err)[:230]
                 break
@@ -509,6 +523,7 @@ def resolve(d,ctx,rules,watch,invoke,guard,*,limit=LIMIT,known_issue=None,previo
                     edits.append(deepcopy(patch))
                     d=proposed;progress=True
                     break
+            except (task_control.Cancelled,task_control.NoProgress):raise
             except Exception as err:
                 row['rejected']=str(err)[:420]
                 row['bad_input']={key:patch[key] for key in ('extents','bindings','values','tools') if patch.get(key)}

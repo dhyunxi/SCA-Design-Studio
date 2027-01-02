@@ -2,6 +2,23 @@
 
 本库随工作台一起安装。生成时按用途选取少量方法和表项，建模和复核由程序执行。返修时可按故障类型读取 SimpleCADAPI 随包文档的相关段落。
 
+## 按任务查阅资料
+
+[skill_navigation.py](skill_navigation.py) 提供新建单件、装配、改参数、改局部特征、测量、返修和导出七个任务入口。上下文只携带推荐入口及方法路径；推荐可以换选，不是必须执行的指令，也不要求用户确认内部步骤。
+
+资料通过现有工作区工具访问，以下是工具的 `ids` 示例：
+
+1. `read_file ["skills/index.json"]` 查看任务与方法索引；`read_file ["skills/tasks/assembly.md"]` 查看任务输入、方法及能力边界。
+2. `read_file ["skills/methods/fit.json"]` 查轴孔方法。卡中的 `references` 给出来源ID、可读路径与是否有本地正文。
+3. 对所需引用执行 `read_file ["skills/references/<卡片返回的ID>.md", "1", "80"]`，需要更多内容时继续读取后续行。不要自行猜ID。
+4. 连接卡位于 `skills/connections/<id>.json`；返修先读 `skills/repair/index.json`，再读如 `skills/repair/boolean.json`。
+
+`skills/` 是虚拟只读目录。索引列出七个任务、19条方法、启用的连接卡和16个返修主题，正文直到读取时才写入本轮工作副本。`list_files ["skills/"]` 不预读正文；`search_files` 只搜索已经加载的资料。当前可加载范围是登记方法所引用的本地指南及返修主题，不是整个上游资料目录。原有少量方法建议和相关预防摘录继续保留，不会每轮发送全套手册。
+
+本地引用按 `sources.json` / `sca-sources.json` 中的固定SHA-256核对。SCA正文优先取工作区的固定文档，发布包可回退到SDK随包文档；任一已找到版本的摘要不符时明确报错，不静默换版本。缺失正文、链接来源和未登记路径均返回错误；该工具不下载资料、不运行参考脚本。外部build123d/CadQuery示例仍需适配为SCA后试建。
+
+本轮 `inputs/skill_selection.json` 保存当前推荐与作用范围，`run/skills.json` 保存实际 `read_file` 的成功、空返回或失败、请求行段、是否截断、返回字符数、来源版本及摘要；`run/tools.json` 和候选 `trace.workspace_tools` 同时保留读取事件。未提供目标时范围留空，不猜测已作用的部件。读取只证明提供了哪些文本，执行、几何和交付结果继续分别查看 `run/check.json`、`run/rehearsal.json` 及版本验收记录。
+
 ## 发现错误与返修
 
 - [返修手册](repair_book.py) 把 SDK 的错误处理、布尔工具、装配定位等内容组织成 16 个主题。生成时按需求提供少量预防提示，出错后再给对应段落及来源。

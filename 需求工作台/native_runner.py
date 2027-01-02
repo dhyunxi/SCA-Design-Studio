@@ -39,13 +39,21 @@ def execute(data):
     try:
         os.chdir(folder)
         multi=bool(data['design'].get('components'))
+        part_events=None
+        if multi:
+            from design_kit import part_cache
+            part_plan=data.get('part_plan')
+            if part_plan is None:part_plan=part_cache.plan(data['design'],folder,force=True)
+            part_events=part_cache.public_entries(part_plan,'included_in_whole_model_reuse')
         if data['reuse']=='none':
             def construct():
                 try:
                     if multi:
                         from simplecadapi.runtime import run_notebook
                         import simplecadapi as scad
-                        run=run_notebook(folder/'model.py',cache=False)
+                        with part_cache.use_definitions(folder,part_plan) as events:
+                            run=run_notebook(folder/'model.py',cache=False)
+                            part_events[:]=events
                         scad.capture(run.definition,folder/'model.scadpkg')
                     else:cli(['run','model.py','--no-cache','--out','model.scadpkg'])
                 except ValueError:
@@ -81,6 +89,7 @@ def execute(data):
             return report
         report=timed('checking',inspect)
         report.update(execution=dict(stages=cost,reused=data['reuse'],sdk=geometry.SDK))
+        if multi:report['execution']['part_cache']=dict(revision=part_cache.REV,entries=part_events)
         (folder/'verification.json').write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False),encoding='utf8')
     finally:os.chdir(old)
 
@@ -91,5 +100,6 @@ def mainloop():
             execute(obj)
             send(done=True,ok=True)
         except Exception as exc:
-            send(done=True,ok=False,kind=type(exc).__name__,message=str(exc)[-1000:])
+            from design_kit import failure_state
+            send(done=True,ok=False,kind=type(exc).__name__,message=str(exc)[-1000:],failure=failure_state.exception(exc))
 if __name__=='__main__':mainloop()

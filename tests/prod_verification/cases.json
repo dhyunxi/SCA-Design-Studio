@@ -1,0 +1,2347 @@
+{
+  "schema_version": 1,
+  "protocol_id": "sca-prod-verification-v1",
+  "units": {
+    "length": "mm",
+    "angle": "degree",
+    "volume": "mm3"
+  },
+  "cases": [
+    {
+      "id": "T1",
+      "title": "盲槽四孔定位板",
+      "turns": [
+        {
+          "id": 1,
+          "kind": "clarification_required",
+          "text": "请建一块定位板，单位mm，Z向上：底板X从0到120、Y从0到80、Z从0到12。顶面中央开50×20、深5的矩形盲槽，长边沿X，中心在(60,40)，向上开口。四个直径6的Z向通孔，按矩形布局，关于板中心对称，两排Y坐标15和65。X向孔距必须按我提供的装配接口，尚未给出，不能替我猜，请先问我，等回答后再建。不要倒角圆角或增加其他结构。"
+        },
+        {
+          "id": 2,
+          "kind": "build",
+          "stage": "baseline",
+          "text": "X向孔距80mm，左右两端孔中心各离端面20mm。请按刚才要求完成模型并检查实际孔位、贯穿和盲槽留底。"
+        },
+        {
+          "id": 3,
+          "kind": "modify",
+          "stage": "length_change",
+          "text": "板长改成140mm，仍以X=0为左端。保持左右端孔中心各离端面20mm，旧X孔距80明确作废，按新长度联动；槽仍在板中央。板宽、厚度、通孔数量和直径、Y孔位、槽长宽深全部不变。"
+        },
+        {
+          "id": 4,
+          "kind": "feature_change",
+          "stage": "blind_hole",
+          "text": "在顶面(70,65)加一个直径8mm、深3mm、朝上开口的Z向盲孔；保留当前板长140和全部原通孔、槽及其他尺寸。请核查原结构没有被破坏。"
+        }
+      ],
+      "stages": [
+        {
+          "id": "baseline",
+          "after_turn": 2,
+          "checks": [
+            {
+              "id": "valid",
+              "label": "每个部件均为连通有效实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "solid_count",
+              "label": "总装实体数量",
+              "operator": "eq",
+              "expected": 1
+            },
+            {
+              "id": "identity",
+              "label": "部件身份与当前STEP对应",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "length",
+              "label": "板长",
+              "operator": "near",
+              "expected": 120,
+              "tolerance": 0.05
+            },
+            {
+              "id": "width",
+              "label": "板宽",
+              "operator": "near",
+              "expected": 80,
+              "tolerance": 0.05
+            },
+            {
+              "id": "thickness",
+              "label": "板厚",
+              "operator": "near",
+              "expected": 12,
+              "tolerance": 0.05
+            },
+            {
+              "id": "through_count",
+              "label": "独立贯穿孔数",
+              "operator": "eq",
+              "expected": 4
+            },
+            {
+              "id": "through_d",
+              "label": "四个通孔直径的实测最大绝对误差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "through_open",
+              "label": "四孔均沿Z连续贯通且两端开口",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "slot_length",
+              "label": "槽长",
+              "operator": "near",
+              "expected": 50,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_width",
+              "label": "槽宽",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_depth",
+              "label": "槽深",
+              "operator": "near",
+              "expected": 5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_floor",
+              "label": "槽底厚",
+              "operator": "near",
+              "expected": 7,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_center_x",
+              "label": "槽中心X",
+              "operator": "near",
+              "expected": 60.0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_center_y",
+              "label": "槽中心Y",
+              "operator": "near",
+              "expected": 40,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_open_top",
+              "label": "槽向+Z开口且底完整",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "blind_count",
+              "label": "独立圆形盲孔数量",
+              "operator": "eq",
+              "expected": 0
+            },
+            {
+              "id": "no_extra",
+              "label": "没有额外孔槽、修饰或实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "hole_1_x",
+              "label": "通孔1中心X",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_1_y",
+              "label": "通孔1中心Y",
+              "operator": "near",
+              "expected": 15,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_2_x",
+              "label": "通孔2中心X",
+              "operator": "near",
+              "expected": 100,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_2_y",
+              "label": "通孔2中心Y",
+              "operator": "near",
+              "expected": 15,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_3_x",
+              "label": "通孔3中心X",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_3_y",
+              "label": "通孔3中心Y",
+              "operator": "near",
+              "expected": 65,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_4_x",
+              "label": "通孔4中心X",
+              "operator": "near",
+              "expected": 100,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_4_y",
+              "label": "通孔4中心Y",
+              "operator": "near",
+              "expected": 65,
+              "tolerance": 0.05
+            }
+          ]
+        },
+        {
+          "id": "length_change",
+          "after_turn": 3,
+          "checks": [
+            {
+              "id": "valid",
+              "label": "每个部件均为连通有效实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "solid_count",
+              "label": "总装实体数量",
+              "operator": "eq",
+              "expected": 1
+            },
+            {
+              "id": "identity",
+              "label": "部件身份与当前STEP对应",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "length",
+              "label": "板长",
+              "operator": "near",
+              "expected": 140,
+              "tolerance": 0.05
+            },
+            {
+              "id": "width",
+              "label": "板宽",
+              "operator": "near",
+              "expected": 80,
+              "tolerance": 0.05
+            },
+            {
+              "id": "thickness",
+              "label": "板厚",
+              "operator": "near",
+              "expected": 12,
+              "tolerance": 0.05
+            },
+            {
+              "id": "through_count",
+              "label": "独立贯穿孔数",
+              "operator": "eq",
+              "expected": 4
+            },
+            {
+              "id": "through_d",
+              "label": "四个通孔直径的实测最大绝对误差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "through_open",
+              "label": "四孔均沿Z连续贯通且两端开口",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "slot_length",
+              "label": "槽长",
+              "operator": "near",
+              "expected": 50,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_width",
+              "label": "槽宽",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_depth",
+              "label": "槽深",
+              "operator": "near",
+              "expected": 5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_floor",
+              "label": "槽底厚",
+              "operator": "near",
+              "expected": 7,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_center_x",
+              "label": "槽中心X",
+              "operator": "near",
+              "expected": 70.0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_center_y",
+              "label": "槽中心Y",
+              "operator": "near",
+              "expected": 40,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_open_top",
+              "label": "槽向+Z开口且底完整",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "blind_count",
+              "label": "独立圆形盲孔数量",
+              "operator": "eq",
+              "expected": 0
+            },
+            {
+              "id": "no_extra",
+              "label": "没有额外孔槽、修饰或实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "hole_1_x",
+              "label": "通孔1中心X",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_1_y",
+              "label": "通孔1中心Y",
+              "operator": "near",
+              "expected": 15,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_2_x",
+              "label": "通孔2中心X",
+              "operator": "near",
+              "expected": 120,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_2_y",
+              "label": "通孔2中心Y",
+              "operator": "near",
+              "expected": 15,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_3_x",
+              "label": "通孔3中心X",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_3_y",
+              "label": "通孔3中心Y",
+              "operator": "near",
+              "expected": 65,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_4_x",
+              "label": "通孔4中心X",
+              "operator": "near",
+              "expected": 120,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_4_y",
+              "label": "通孔4中心Y",
+              "operator": "near",
+              "expected": 65,
+              "tolerance": 0.05
+            }
+          ]
+        },
+        {
+          "id": "blind_hole",
+          "after_turn": 4,
+          "checks": [
+            {
+              "id": "valid",
+              "label": "每个部件均为连通有效实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "solid_count",
+              "label": "总装实体数量",
+              "operator": "eq",
+              "expected": 1
+            },
+            {
+              "id": "identity",
+              "label": "部件身份与当前STEP对应",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "length",
+              "label": "板长",
+              "operator": "near",
+              "expected": 140,
+              "tolerance": 0.05
+            },
+            {
+              "id": "width",
+              "label": "板宽",
+              "operator": "near",
+              "expected": 80,
+              "tolerance": 0.05
+            },
+            {
+              "id": "thickness",
+              "label": "板厚",
+              "operator": "near",
+              "expected": 12,
+              "tolerance": 0.05
+            },
+            {
+              "id": "through_count",
+              "label": "独立贯穿孔数",
+              "operator": "eq",
+              "expected": 4
+            },
+            {
+              "id": "through_d",
+              "label": "四个通孔直径的实测最大绝对误差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "through_open",
+              "label": "四孔均沿Z连续贯通且两端开口",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "slot_length",
+              "label": "槽长",
+              "operator": "near",
+              "expected": 50,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_width",
+              "label": "槽宽",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_depth",
+              "label": "槽深",
+              "operator": "near",
+              "expected": 5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_floor",
+              "label": "槽底厚",
+              "operator": "near",
+              "expected": 7,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_center_x",
+              "label": "槽中心X",
+              "operator": "near",
+              "expected": 70.0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_center_y",
+              "label": "槽中心Y",
+              "operator": "near",
+              "expected": 40,
+              "tolerance": 0.05
+            },
+            {
+              "id": "slot_open_top",
+              "label": "槽向+Z开口且底完整",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "blind_count",
+              "label": "独立圆形盲孔数量",
+              "operator": "eq",
+              "expected": 1
+            },
+            {
+              "id": "no_extra",
+              "label": "没有额外孔槽、修饰或实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "hole_1_x",
+              "label": "通孔1中心X",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_1_y",
+              "label": "通孔1中心Y",
+              "operator": "near",
+              "expected": 15,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_2_x",
+              "label": "通孔2中心X",
+              "operator": "near",
+              "expected": 120,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_2_y",
+              "label": "通孔2中心Y",
+              "operator": "near",
+              "expected": 15,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_3_x",
+              "label": "通孔3中心X",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_3_y",
+              "label": "通孔3中心Y",
+              "operator": "near",
+              "expected": 65,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_4_x",
+              "label": "通孔4中心X",
+              "operator": "near",
+              "expected": 120,
+              "tolerance": 0.05
+            },
+            {
+              "id": "hole_4_y",
+              "label": "通孔4中心Y",
+              "operator": "near",
+              "expected": 65,
+              "tolerance": 0.05
+            },
+            {
+              "id": "blind_d",
+              "label": "新增盲孔直径",
+              "operator": "near",
+              "expected": 8,
+              "tolerance": 0.05
+            },
+            {
+              "id": "blind_depth",
+              "label": "新增盲孔深度",
+              "operator": "near",
+              "expected": 3,
+              "tolerance": 0.05
+            },
+            {
+              "id": "blind_floor_z",
+              "label": "新增盲孔底Z",
+              "operator": "near",
+              "expected": 9,
+              "tolerance": 0.05
+            },
+            {
+              "id": "blind_x",
+              "label": "新增盲孔中心X",
+              "operator": "near",
+              "expected": 70,
+              "tolerance": 0.05
+            },
+            {
+              "id": "blind_y",
+              "label": "新增盲孔中心Y",
+              "operator": "near",
+              "expected": 65,
+              "tolerance": 0.05
+            },
+            {
+              "id": "blind_closed",
+              "label": "新增孔向上开口、底部封闭",
+              "operator": "eq",
+              "expected": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "title": "轴向定位导向轮装配",
+      "turns": [
+        {
+          "id": 1,
+          "kind": "build",
+          "stage": "baseline",
+          "text": "请做四个独立实体的导向轮装配：基座base、轴shaft、轮wheel、定位帽cap。单位mm，Z向上，所有圆柱轴线在X=Y=0。轴径d=10、轮宽w=20，作为可调驱动参数。基座外径60、Z=0..8，顶面开直径d+0.10、深4的盲座。独立圆轴直径d，Z=4..w+12。轮外径40、宽w，Z=8.5..8.5+w，贯穿轴孔直径d+0.40。帽外径18、厚4，Z=w+9..w+13，从底部开直径d+0.10、深3的盲孔，顶留1。轴在基座和帽内分别插入4和3，按胶接固定几何假设，不建胶层或螺纹，不宣称强度。轮单边径向间隙0.20，上下轴向间隙均0.50。不要加其他零件或装饰，请建立联动参数并检查同轴、间隙、孔型和干涉。"
+        },
+        {
+          "id": 2,
+          "kind": "modify",
+          "stage": "diameter_change",
+          "text": "轴径d改成12mm。基座盲座和帽孔跟随为d+0.10，轮孔跟随为d+0.40。保留轮宽20、所有外径、盲孔深度、0.20单边径向间隙、上下0.50间隙、同轴及插入定位关系。"
+        },
+        {
+          "id": 3,
+          "kind": "modify",
+          "stage": "wheel_width_change",
+          "text": "轮宽w改成24mm，轴径保持12。轴长和帽位置按原参数关系联动，保留所有外径、间隙、同轴、孔深、留底和基座/帽插入深度。请重新检查完整装配。"
+        }
+      ],
+      "stages": [
+        {
+          "id": "baseline",
+          "after_turn": 1,
+          "checks": [
+            {
+              "id": "valid",
+              "label": "每个部件均为连通有效实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "solid_count",
+              "label": "总装实体数量",
+              "operator": "eq",
+              "expected": 4
+            },
+            {
+              "id": "identity",
+              "label": "部件身份与当前STEP对应",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "base_d",
+              "label": "基座外径",
+              "operator": "near",
+              "expected": 60,
+              "tolerance": 0.05
+            },
+            {
+              "id": "base_h",
+              "label": "基座厚度",
+              "operator": "near",
+              "expected": 8,
+              "tolerance": 0.05
+            },
+            {
+              "id": "base_seat_d",
+              "label": "基座盲座直径",
+              "operator": "near",
+              "expected": 10.1,
+              "tolerance": 0.05
+            },
+            {
+              "id": "base_seat_depth",
+              "label": "基座盲座深度",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "base_floor",
+              "label": "基座孔底厚",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shaft_d",
+              "label": "轴径",
+              "operator": "near",
+              "expected": 10,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shaft_zmin",
+              "label": "轴底Z",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shaft_zmax",
+              "label": "轴顶Z",
+              "operator": "near",
+              "expected": 32,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shaft_length",
+              "label": "轴长",
+              "operator": "near",
+              "expected": 28,
+              "tolerance": 0.05
+            },
+            {
+              "id": "wheel_d",
+              "label": "轮外径",
+              "operator": "near",
+              "expected": 40,
+              "tolerance": 0.05
+            },
+            {
+              "id": "wheel_width",
+              "label": "轮宽",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "wheel_bore",
+              "label": "轮通孔径",
+              "operator": "near",
+              "expected": 10.4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "wheel_zmin",
+              "label": "轮底Z",
+              "operator": "near",
+              "expected": 8.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_d",
+              "label": "帽外径",
+              "operator": "near",
+              "expected": 18,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_h",
+              "label": "帽厚度",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_zmin",
+              "label": "帽底Z",
+              "operator": "near",
+              "expected": 29,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_socket_d",
+              "label": "帽底盲孔直径",
+              "operator": "near",
+              "expected": 10.1,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_socket_depth",
+              "label": "帽孔深度",
+              "operator": "near",
+              "expected": 3,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_roof",
+              "label": "帽孔顶保留厚度",
+              "operator": "near",
+              "expected": 1,
+              "tolerance": 0.05
+            },
+            {
+              "id": "radial_gap",
+              "label": "轮轴单边径向间隙",
+              "operator": "near",
+              "expected": 0.2,
+              "tolerance": 0.02
+            },
+            {
+              "id": "lower_axial_gap",
+              "label": "轮底与基座上表面间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "upper_axial_gap",
+              "label": "轮顶与帽底间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "base_engagement",
+              "label": "轴插入基座深度",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_engagement",
+              "label": "轴插入帽深度",
+              "operator": "near",
+              "expected": 3,
+              "tolerance": 0.05
+            },
+            {
+              "id": "axis_x_error",
+              "label": "各圆柱轴线对X=0的最大绝对偏差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "axis_y_error",
+              "label": "各圆柱轴线对Y=0的最大绝对偏差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "coaxial_error",
+              "label": "所有轴孔实际轴线间最大距离",
+              "operator": "le",
+              "expected": 0.05
+            },
+            {
+              "id": "intersection_volume",
+              "label": "任意两个部件的最大相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "axes_z",
+              "label": "所有要求的圆柱轴线平行Z",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "holes_complete",
+              "label": "轮孔贯穿，基座盲座朝上，帽盲孔朝下且留底正确",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "four_roles",
+              "label": "基座、轴、轮和帽四件身份和定位遮挡正确",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "no_extra",
+              "label": "无额外紧固件、真实螺纹、孔或装饰",
+              "operator": "eq",
+              "expected": true
+            }
+          ]
+        },
+        {
+          "id": "diameter_change",
+          "after_turn": 2,
+          "checks": [
+            {
+              "id": "valid",
+              "label": "每个部件均为连通有效实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "solid_count",
+              "label": "总装实体数量",
+              "operator": "eq",
+              "expected": 4
+            },
+            {
+              "id": "identity",
+              "label": "部件身份与当前STEP对应",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "base_d",
+              "label": "基座外径",
+              "operator": "near",
+              "expected": 60,
+              "tolerance": 0.05
+            },
+            {
+              "id": "base_h",
+              "label": "基座厚度",
+              "operator": "near",
+              "expected": 8,
+              "tolerance": 0.05
+            },
+            {
+              "id": "base_seat_d",
+              "label": "基座盲座直径",
+              "operator": "near",
+              "expected": 12.1,
+              "tolerance": 0.05
+            },
+            {
+              "id": "base_seat_depth",
+              "label": "基座盲座深度",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "base_floor",
+              "label": "基座孔底厚",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shaft_d",
+              "label": "轴径",
+              "operator": "near",
+              "expected": 12,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shaft_zmin",
+              "label": "轴底Z",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shaft_zmax",
+              "label": "轴顶Z",
+              "operator": "near",
+              "expected": 32,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shaft_length",
+              "label": "轴长",
+              "operator": "near",
+              "expected": 28,
+              "tolerance": 0.05
+            },
+            {
+              "id": "wheel_d",
+              "label": "轮外径",
+              "operator": "near",
+              "expected": 40,
+              "tolerance": 0.05
+            },
+            {
+              "id": "wheel_width",
+              "label": "轮宽",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "wheel_bore",
+              "label": "轮通孔径",
+              "operator": "near",
+              "expected": 12.4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "wheel_zmin",
+              "label": "轮底Z",
+              "operator": "near",
+              "expected": 8.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_d",
+              "label": "帽外径",
+              "operator": "near",
+              "expected": 18,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_h",
+              "label": "帽厚度",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_zmin",
+              "label": "帽底Z",
+              "operator": "near",
+              "expected": 29,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_socket_d",
+              "label": "帽底盲孔直径",
+              "operator": "near",
+              "expected": 12.1,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_socket_depth",
+              "label": "帽孔深度",
+              "operator": "near",
+              "expected": 3,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_roof",
+              "label": "帽孔顶保留厚度",
+              "operator": "near",
+              "expected": 1,
+              "tolerance": 0.05
+            },
+            {
+              "id": "radial_gap",
+              "label": "轮轴单边径向间隙",
+              "operator": "near",
+              "expected": 0.2,
+              "tolerance": 0.02
+            },
+            {
+              "id": "lower_axial_gap",
+              "label": "轮底与基座上表面间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "upper_axial_gap",
+              "label": "轮顶与帽底间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "base_engagement",
+              "label": "轴插入基座深度",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_engagement",
+              "label": "轴插入帽深度",
+              "operator": "near",
+              "expected": 3,
+              "tolerance": 0.05
+            },
+            {
+              "id": "axis_x_error",
+              "label": "各圆柱轴线对X=0的最大绝对偏差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "axis_y_error",
+              "label": "各圆柱轴线对Y=0的最大绝对偏差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "coaxial_error",
+              "label": "所有轴孔实际轴线间最大距离",
+              "operator": "le",
+              "expected": 0.05
+            },
+            {
+              "id": "intersection_volume",
+              "label": "任意两个部件的最大相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "axes_z",
+              "label": "所有要求的圆柱轴线平行Z",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "holes_complete",
+              "label": "轮孔贯穿，基座盲座朝上，帽盲孔朝下且留底正确",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "four_roles",
+              "label": "基座、轴、轮和帽四件身份和定位遮挡正确",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "no_extra",
+              "label": "无额外紧固件、真实螺纹、孔或装饰",
+              "operator": "eq",
+              "expected": true
+            }
+          ]
+        },
+        {
+          "id": "wheel_width_change",
+          "after_turn": 3,
+          "checks": [
+            {
+              "id": "valid",
+              "label": "每个部件均为连通有效实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "solid_count",
+              "label": "总装实体数量",
+              "operator": "eq",
+              "expected": 4
+            },
+            {
+              "id": "identity",
+              "label": "部件身份与当前STEP对应",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "base_d",
+              "label": "基座外径",
+              "operator": "near",
+              "expected": 60,
+              "tolerance": 0.05
+            },
+            {
+              "id": "base_h",
+              "label": "基座厚度",
+              "operator": "near",
+              "expected": 8,
+              "tolerance": 0.05
+            },
+            {
+              "id": "base_seat_d",
+              "label": "基座盲座直径",
+              "operator": "near",
+              "expected": 12.1,
+              "tolerance": 0.05
+            },
+            {
+              "id": "base_seat_depth",
+              "label": "基座盲座深度",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "base_floor",
+              "label": "基座孔底厚",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shaft_d",
+              "label": "轴径",
+              "operator": "near",
+              "expected": 12,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shaft_zmin",
+              "label": "轴底Z",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shaft_zmax",
+              "label": "轴顶Z",
+              "operator": "near",
+              "expected": 36,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shaft_length",
+              "label": "轴长",
+              "operator": "near",
+              "expected": 32,
+              "tolerance": 0.05
+            },
+            {
+              "id": "wheel_d",
+              "label": "轮外径",
+              "operator": "near",
+              "expected": 40,
+              "tolerance": 0.05
+            },
+            {
+              "id": "wheel_width",
+              "label": "轮宽",
+              "operator": "near",
+              "expected": 24,
+              "tolerance": 0.05
+            },
+            {
+              "id": "wheel_bore",
+              "label": "轮通孔径",
+              "operator": "near",
+              "expected": 12.4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "wheel_zmin",
+              "label": "轮底Z",
+              "operator": "near",
+              "expected": 8.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_d",
+              "label": "帽外径",
+              "operator": "near",
+              "expected": 18,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_h",
+              "label": "帽厚度",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_zmin",
+              "label": "帽底Z",
+              "operator": "near",
+              "expected": 33,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_socket_d",
+              "label": "帽底盲孔直径",
+              "operator": "near",
+              "expected": 12.1,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_socket_depth",
+              "label": "帽孔深度",
+              "operator": "near",
+              "expected": 3,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_roof",
+              "label": "帽孔顶保留厚度",
+              "operator": "near",
+              "expected": 1,
+              "tolerance": 0.05
+            },
+            {
+              "id": "radial_gap",
+              "label": "轮轴单边径向间隙",
+              "operator": "near",
+              "expected": 0.2,
+              "tolerance": 0.02
+            },
+            {
+              "id": "lower_axial_gap",
+              "label": "轮底与基座上表面间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "upper_axial_gap",
+              "label": "轮顶与帽底间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "base_engagement",
+              "label": "轴插入基座深度",
+              "operator": "near",
+              "expected": 4,
+              "tolerance": 0.05
+            },
+            {
+              "id": "cap_engagement",
+              "label": "轴插入帽深度",
+              "operator": "near",
+              "expected": 3,
+              "tolerance": 0.05
+            },
+            {
+              "id": "axis_x_error",
+              "label": "各圆柱轴线对X=0的最大绝对偏差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "axis_y_error",
+              "label": "各圆柱轴线对Y=0的最大绝对偏差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "coaxial_error",
+              "label": "所有轴孔实际轴线间最大距离",
+              "operator": "le",
+              "expected": 0.05
+            },
+            {
+              "id": "intersection_volume",
+              "label": "任意两个部件的最大相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "axes_z",
+              "label": "所有要求的圆柱轴线平行Z",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "holes_complete",
+              "label": "轮孔贯穿，基座盲座朝上，帽盲孔朝下且留底正确",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "four_roles",
+              "label": "基座、轴、轮和帽四件身份和定位遮挡正确",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "no_extra",
+              "label": "无额外紧固件、真实螺纹、孔或装饰",
+              "operator": "eq",
+              "expected": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "title": "分隔滑动托盒",
+      "turns": [
+        {
+          "id": 1,
+          "kind": "build",
+          "stage": "baseline",
+          "text": "请做外壳shell和滑动托盒tray两个独立实体。单位mm，Z向上，外壳X=0..100、Y=0..80、Z=0..40，左右后顶底五壁厚3，前方Y=0开口，内腔X=3..97、Y=0..77、Z=3..37。托盒X=3.5..96.5、Y=0..76.5、Z=3.5..36.5，无盖，四壁和底厚2。在Y=37.25..39.25加厚2的中隔板，沿X跨内宽，从内底Z=5.5到36.5，使两室沿Y内长均35.25。左右、上下和后间隙均0.50。托盒可沿-Y抽出40mm，外壳不动。检查0、10、20、30、40mm五个位置，不承诺未采样的连续行程。不要另加拉手、导轨、圆角或孔。请让外宽作为驱动参数，改宽时托盒和隔板宽度联动。"
+        },
+        {
+          "id": 2,
+          "kind": "modify",
+          "stage": "width_change",
+          "text": "外壳宽改成110mm，仍从X=0向右扩展，托盒和隔板按原间隙联动。壳深高和壁厚、托盒深高和壁厚、隔板Y位置、两室内长、所有0.50间隙和40mm抽出动作保持不变。"
+        },
+        {
+          "id": 3,
+          "kind": "feature_change",
+          "stage": "grip_opening",
+          "text": "在托盒前壁增加20×8mm矩形握持通孔，X=45..65、Z=20..28，沿Y贯穿前壁0..2。托盒仍是一个实体，外壳不改，其余尺寸、隔板、底、侧壁、间隙和抽出动作全部保留。"
+        }
+      ],
+      "stages": [
+        {
+          "id": "baseline",
+          "after_turn": 1,
+          "checks": [
+            {
+              "id": "valid",
+              "label": "每个部件均为连通有效实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "solid_count",
+              "label": "总装实体数量",
+              "operator": "eq",
+              "expected": 2
+            },
+            {
+              "id": "identity",
+              "label": "部件身份与当前STEP对应",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "shell_width",
+              "label": "外壳宽",
+              "operator": "near",
+              "expected": 100,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_depth",
+              "label": "外壳深",
+              "operator": "near",
+              "expected": 80,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_height",
+              "label": "外壳高",
+              "operator": "near",
+              "expected": 40,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_wall_error",
+              "label": "五个外壳壁厚对3的最大绝对误差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_width",
+              "label": "托盒外宽",
+              "operator": "near",
+              "expected": 93,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_depth",
+              "label": "托盒外深",
+              "operator": "near",
+              "expected": 76.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_height",
+              "label": "托盒外高",
+              "operator": "near",
+              "expected": 33,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_wall_error",
+              "label": "托盒四壁和底厚对2的最大绝对误差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_xmin",
+              "label": "托盒左界X",
+              "operator": "near",
+              "expected": 3.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_ymin",
+              "label": "托盒前界Y",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_zmin",
+              "label": "托盒底Z",
+              "operator": "near",
+              "expected": 3.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "inner_width",
+              "label": "两室内宽",
+              "operator": "near",
+              "expected": 89,
+              "tolerance": 0.05
+            },
+            {
+              "id": "front_room_length",
+              "label": "前室内长",
+              "operator": "near",
+              "expected": 35.25,
+              "tolerance": 0.05
+            },
+            {
+              "id": "rear_room_length",
+              "label": "后室内长",
+              "operator": "near",
+              "expected": 35.25,
+              "tolerance": 0.05
+            },
+            {
+              "id": "divider_t",
+              "label": "隔板厚度",
+              "operator": "near",
+              "expected": 2,
+              "tolerance": 0.05
+            },
+            {
+              "id": "divider_ymin",
+              "label": "隔板前界Y",
+              "operator": "near",
+              "expected": 37.25,
+              "tolerance": 0.05
+            },
+            {
+              "id": "divider_zmin",
+              "label": "隔板底Z",
+              "operator": "near",
+              "expected": 5.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "divider_zmax",
+              "label": "隔板顶Z",
+              "operator": "near",
+              "expected": 36.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "openings",
+              "label": "外壳前方开口，托盒顶开口，两室无堵塞",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "connected_walls",
+              "label": "底、侧壁和隔板连通且无意外切除",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "grip_count",
+              "label": "前壁握持孔数",
+              "operator": "eq",
+              "expected": 0
+            },
+            {
+              "id": "no_extra",
+              "label": "无独立拉手、导轨、额外孔槽或实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "left_gap",
+              "label": "left间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "right_gap",
+              "label": "right间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "top_gap",
+              "label": "top间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "bottom_gap",
+              "label": "bottom间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "rear_gap",
+              "label": "rear间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "overlap_0",
+              "label": "沿-Y抽出0mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_0",
+              "label": "抽出0mm托盒前界Y",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_0",
+              "label": "抽出0mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "overlap_10",
+              "label": "沿-Y抽出10mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_10",
+              "label": "抽出10mm托盒前界Y",
+              "operator": "near",
+              "expected": -10,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_10",
+              "label": "抽出10mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "overlap_20",
+              "label": "沿-Y抽出20mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_20",
+              "label": "抽出20mm托盒前界Y",
+              "operator": "near",
+              "expected": -20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_20",
+              "label": "抽出20mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "overlap_30",
+              "label": "沿-Y抽出30mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_30",
+              "label": "抽出30mm托盒前界Y",
+              "operator": "near",
+              "expected": -30,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_30",
+              "label": "抽出30mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "overlap_40",
+              "label": "沿-Y抽出40mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_40",
+              "label": "抽出40mm托盒前界Y",
+              "operator": "near",
+              "expected": -40,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_40",
+              "label": "抽出40mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            }
+          ]
+        },
+        {
+          "id": "width_change",
+          "after_turn": 2,
+          "checks": [
+            {
+              "id": "valid",
+              "label": "每个部件均为连通有效实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "solid_count",
+              "label": "总装实体数量",
+              "operator": "eq",
+              "expected": 2
+            },
+            {
+              "id": "identity",
+              "label": "部件身份与当前STEP对应",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "shell_width",
+              "label": "外壳宽",
+              "operator": "near",
+              "expected": 110,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_depth",
+              "label": "外壳深",
+              "operator": "near",
+              "expected": 80,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_height",
+              "label": "外壳高",
+              "operator": "near",
+              "expected": 40,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_wall_error",
+              "label": "五个外壳壁厚对3的最大绝对误差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_width",
+              "label": "托盒外宽",
+              "operator": "near",
+              "expected": 103,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_depth",
+              "label": "托盒外深",
+              "operator": "near",
+              "expected": 76.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_height",
+              "label": "托盒外高",
+              "operator": "near",
+              "expected": 33,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_wall_error",
+              "label": "托盒四壁和底厚对2的最大绝对误差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_xmin",
+              "label": "托盒左界X",
+              "operator": "near",
+              "expected": 3.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_ymin",
+              "label": "托盒前界Y",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_zmin",
+              "label": "托盒底Z",
+              "operator": "near",
+              "expected": 3.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "inner_width",
+              "label": "两室内宽",
+              "operator": "near",
+              "expected": 99,
+              "tolerance": 0.05
+            },
+            {
+              "id": "front_room_length",
+              "label": "前室内长",
+              "operator": "near",
+              "expected": 35.25,
+              "tolerance": 0.05
+            },
+            {
+              "id": "rear_room_length",
+              "label": "后室内长",
+              "operator": "near",
+              "expected": 35.25,
+              "tolerance": 0.05
+            },
+            {
+              "id": "divider_t",
+              "label": "隔板厚度",
+              "operator": "near",
+              "expected": 2,
+              "tolerance": 0.05
+            },
+            {
+              "id": "divider_ymin",
+              "label": "隔板前界Y",
+              "operator": "near",
+              "expected": 37.25,
+              "tolerance": 0.05
+            },
+            {
+              "id": "divider_zmin",
+              "label": "隔板底Z",
+              "operator": "near",
+              "expected": 5.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "divider_zmax",
+              "label": "隔板顶Z",
+              "operator": "near",
+              "expected": 36.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "openings",
+              "label": "外壳前方开口，托盒顶开口，两室无堵塞",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "connected_walls",
+              "label": "底、侧壁和隔板连通且无意外切除",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "grip_count",
+              "label": "前壁握持孔数",
+              "operator": "eq",
+              "expected": 0
+            },
+            {
+              "id": "no_extra",
+              "label": "无独立拉手、导轨、额外孔槽或实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "left_gap",
+              "label": "left间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "right_gap",
+              "label": "right间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "top_gap",
+              "label": "top间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "bottom_gap",
+              "label": "bottom间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "rear_gap",
+              "label": "rear间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "overlap_0",
+              "label": "沿-Y抽出0mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_0",
+              "label": "抽出0mm托盒前界Y",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_0",
+              "label": "抽出0mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "overlap_10",
+              "label": "沿-Y抽出10mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_10",
+              "label": "抽出10mm托盒前界Y",
+              "operator": "near",
+              "expected": -10,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_10",
+              "label": "抽出10mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "overlap_20",
+              "label": "沿-Y抽出20mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_20",
+              "label": "抽出20mm托盒前界Y",
+              "operator": "near",
+              "expected": -20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_20",
+              "label": "抽出20mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "overlap_30",
+              "label": "沿-Y抽出30mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_30",
+              "label": "抽出30mm托盒前界Y",
+              "operator": "near",
+              "expected": -30,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_30",
+              "label": "抽出30mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "overlap_40",
+              "label": "沿-Y抽出40mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_40",
+              "label": "抽出40mm托盒前界Y",
+              "operator": "near",
+              "expected": -40,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_40",
+              "label": "抽出40mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            }
+          ]
+        },
+        {
+          "id": "grip_opening",
+          "after_turn": 3,
+          "checks": [
+            {
+              "id": "valid",
+              "label": "每个部件均为连通有效实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "solid_count",
+              "label": "总装实体数量",
+              "operator": "eq",
+              "expected": 2
+            },
+            {
+              "id": "identity",
+              "label": "部件身份与当前STEP对应",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "shell_width",
+              "label": "外壳宽",
+              "operator": "near",
+              "expected": 110,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_depth",
+              "label": "外壳深",
+              "operator": "near",
+              "expected": 80,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_height",
+              "label": "外壳高",
+              "operator": "near",
+              "expected": 40,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_wall_error",
+              "label": "五个外壳壁厚对3的最大绝对误差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_width",
+              "label": "托盒外宽",
+              "operator": "near",
+              "expected": 103,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_depth",
+              "label": "托盒外深",
+              "operator": "near",
+              "expected": 76.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_height",
+              "label": "托盒外高",
+              "operator": "near",
+              "expected": 33,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_wall_error",
+              "label": "托盒四壁和底厚对2的最大绝对误差",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_xmin",
+              "label": "托盒左界X",
+              "operator": "near",
+              "expected": 3.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_ymin",
+              "label": "托盒前界Y",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "tray_zmin",
+              "label": "托盒底Z",
+              "operator": "near",
+              "expected": 3.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "inner_width",
+              "label": "两室内宽",
+              "operator": "near",
+              "expected": 99,
+              "tolerance": 0.05
+            },
+            {
+              "id": "front_room_length",
+              "label": "前室内长",
+              "operator": "near",
+              "expected": 35.25,
+              "tolerance": 0.05
+            },
+            {
+              "id": "rear_room_length",
+              "label": "后室内长",
+              "operator": "near",
+              "expected": 35.25,
+              "tolerance": 0.05
+            },
+            {
+              "id": "divider_t",
+              "label": "隔板厚度",
+              "operator": "near",
+              "expected": 2,
+              "tolerance": 0.05
+            },
+            {
+              "id": "divider_ymin",
+              "label": "隔板前界Y",
+              "operator": "near",
+              "expected": 37.25,
+              "tolerance": 0.05
+            },
+            {
+              "id": "divider_zmin",
+              "label": "隔板底Z",
+              "operator": "near",
+              "expected": 5.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "divider_zmax",
+              "label": "隔板顶Z",
+              "operator": "near",
+              "expected": 36.5,
+              "tolerance": 0.05
+            },
+            {
+              "id": "openings",
+              "label": "外壳前方开口，托盒顶开口，两室无堵塞",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "connected_walls",
+              "label": "底、侧壁和隔板连通且无意外切除",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "grip_count",
+              "label": "前壁握持孔数",
+              "operator": "eq",
+              "expected": 1
+            },
+            {
+              "id": "no_extra",
+              "label": "无独立拉手、导轨、额外孔槽或实体",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "left_gap",
+              "label": "left间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "right_gap",
+              "label": "right间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "top_gap",
+              "label": "top间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "bottom_gap",
+              "label": "bottom间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "rear_gap",
+              "label": "rear间隙",
+              "operator": "near",
+              "expected": 0.5,
+              "tolerance": 0.02
+            },
+            {
+              "id": "overlap_0",
+              "label": "沿-Y抽出0mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_0",
+              "label": "抽出0mm托盒前界Y",
+              "operator": "near",
+              "expected": 0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_0",
+              "label": "抽出0mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "overlap_10",
+              "label": "沿-Y抽出10mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_10",
+              "label": "抽出10mm托盒前界Y",
+              "operator": "near",
+              "expected": -10,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_10",
+              "label": "抽出10mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "overlap_20",
+              "label": "沿-Y抽出20mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_20",
+              "label": "抽出20mm托盒前界Y",
+              "operator": "near",
+              "expected": -20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_20",
+              "label": "抽出20mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "overlap_30",
+              "label": "沿-Y抽出30mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_30",
+              "label": "抽出30mm托盒前界Y",
+              "operator": "near",
+              "expected": -30,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_30",
+              "label": "抽出30mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "overlap_40",
+              "label": "沿-Y抽出40mm任意件相交体积mm3",
+              "operator": "le",
+              "expected": 0.001
+            },
+            {
+              "id": "tray_ymin_40",
+              "label": "抽出40mm托盒前界Y",
+              "operator": "near",
+              "expected": -40,
+              "tolerance": 0.05
+            },
+            {
+              "id": "shell_fixed_40",
+              "label": "抽出40mm时外壳保持原位",
+              "operator": "eq",
+              "expected": true
+            },
+            {
+              "id": "grip_width",
+              "label": "握持孔宽",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "grip_height",
+              "label": "握持孔高",
+              "operator": "near",
+              "expected": 8,
+              "tolerance": 0.05
+            },
+            {
+              "id": "grip_xmin",
+              "label": "握持孔左界X",
+              "operator": "near",
+              "expected": 45.0,
+              "tolerance": 0.05
+            },
+            {
+              "id": "grip_zmin",
+              "label": "握持孔下界Z",
+              "operator": "near",
+              "expected": 20,
+              "tolerance": 0.05
+            },
+            {
+              "id": "grip_through",
+              "label": "握持孔沿Y贯穿前壁，底与其余壁保留",
+              "operator": "eq",
+              "expected": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

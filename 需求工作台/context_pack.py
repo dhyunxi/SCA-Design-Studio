@@ -1,17 +1,20 @@
 """Select evidence for one action. Never truncate or overwrite the project itself."""
 from copy import deepcopy
 import re
-import assembly
+import assembly,requirement_state
+from design_kit import skill_navigation
 
 # The same keys are serialized in the same order across consecutive actions.
 BASIS=('goal','mode','delivery','use_history','open_brief','request','chosen_direction','decisions',
        'retired_decisions','locked','protections','preserve_holes','component_scope','part_requirement',
        'selected_face','scope','on_canvas','open_questions','plan_requested','document','attached_now',
-       'source_versions','methods','workshop','local_results')
+       'source_versions','methods','workshop','local_results','requirement_context','skill_navigation')
 def pick(obj,keys):
     return {k:obj[k] for k in keys if k in obj and obj[k] not in (None,{},[],'')}
 def basis(ctx):
     packet=pick(ctx,BASIS)
+    packet['requirement_context']=requirement_state.context(ctx)
+    packet['skill_navigation']=skill_navigation.navigation(ctx)
     from design_kit import rulebook
     if ctx.get('goal') not in ('answer','ideas','reference','plan') and ctx.get('mode')!='diagnose':packet['cad_rules']=rulebook.digest('blueprint')
     if not ctx.get('use_history',True):packet.pop('source_versions',None)
@@ -55,7 +58,7 @@ def segment(ctx,plan,partial,group,boxes,requested):
     # No old turns here. Only the selected plan, measurements and the specific interface are relevant.
     from design_kit import rulebook
     packet['cad_rules']=rulebook.digest('segment')
-    packet.update(task='segment',plan=pick(plan,('title','summary','kind','requirements','assumptions','groups','checks')),
+    packet.update(task='segment',plan=pick(plan,('title','summary','kind','requirements','assumptions','groups','checks','function_notes','function_updates')),
                   parameters=compact_params(partial['parameters']))
     parts=partial['components']
     existing={c['body'] for c in parts}
@@ -76,6 +79,7 @@ def segment(ctx,plan,partial,group,boxes,requested):
     from design_kit.repair_book import prevention
     material=dict(ctx,request='。'.join([ctx['request'],group['name'],group['layout'],group['interface']]))
     packet['current']=group
+    packet['skill_navigation']=skill_navigation.navigation(packet)
     packet['relevant_manuals']=prevention(material)
     return packet
 
@@ -104,6 +108,8 @@ def repair_evidence(query):
     query['issue']=result
 
 def repair(query,d,ctx,history):
+    query['requirement_context']=requirement_state.context(dict(ctx,pending=d))
+    query['skill_navigation']=skill_navigation.navigation(dict(ctx,task='repair_structure'))
     query.update(pick(ctx,('decisions','retired_decisions','component_scope','preserve_holes','selected_face','scope',
                           'part_requirement','on_canvas','failed_request','attached_now','local_results')))
     partial=query['design']

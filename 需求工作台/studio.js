@@ -78,6 +78,10 @@ function notify(t){clearTimeout(toastTimer);$('#toast').innerText=t;$('#toast').
 function modal(title,body){overlay.classList.remove('roomy');overlay.hidden=false;$('#overlay section').innerHTML='<div class="line"><h2>'+E(title)+'</h2>'+btn('close',icon('x'),'','aria-label="关闭"')+'</div>'+body;$('#overlay section').scrollTop=0}
 function closeDialog(){overlay.hidden=true;overlay.classList.remove('roomy')}
 async function api(path,payload={},binary=false){
+ if(!isReplay&&payload.id===state?.id&&state?.model_reference&&
+    ['act','local-build','matrix','forecast','sketch','interpret'].includes(path)&&!('model_reference' in payload)){
+   payload={...payload,model_reference:{...state.model_reference}}
+ }
  if(isReplay){
     if(!state?.previewKey||!['forecast','sketch'].includes(path))throw Error('这里仅供试调。要接着做，请另开对话。');
     payload={...payload,id:state.id,revision:0,previewKey:state.previewKey}
@@ -341,7 +345,7 @@ function exportsDialog(n){
  [['step','export','STEP 实体','用于继续建模与交换'],['zip','file','完整设计包','STEP、源码、SCADPKG、实测、对话与执行记录'],['native','open','在 SimpleCAD 原生编辑器打开','打开本机独立工作副本，编辑不会自动写回这里']].map(([a,i,k,s])=>btn(a,icon(i)+'<span><b>'+k+'</b><small>'+s+'</small></span>','block')).join(''))
 }
 async function exportFile(a){
- const v=selectedVersion,payload={id:state.id,build:v.build,number:v.number};
+ const v=selectedVersion,payload={id:state.id,build:v.build,number:v.number,model_reference:v.model_reference};
  if(a==='native'){
    modal('打开本机编辑器','<p>正在启动 SimpleCAD…</p>');
    const r=await api(a,payload);
