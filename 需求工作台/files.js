@@ -1,4 +1,42 @@
 'use strict';
+const visualNotes=(()=>{
+ const kinds={explicit_dimension:'图中标注',visible_shape:'可见结构',inference:'推断',unknown:'未知'};
+ const statuses={stale_source:'图片已变更，需重新核对',stale_model:'模型已变更，需重新核对',cross_model:'不属于当前项目',unbound_model:'项目关联未确认',unresolved_target:'建模对象尚未关联',incomplete:'部分依据不可用',missing_observations:'尚无区域依据'};
+ const region=r=>Array.isArray(r)&&r.length===4&&r.every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1)&&r[0]<r[2]&&r[1]<r[3];
+ function targets(data){
+   const targetKinds={parameters:'参数',features:'特征',components:'部件'};
+   const geometryLabels={recorded_build:'已关联当前构建，图文符合性待验证',not_built:'已关联构造对象，尚未构建',stale_evidence:'依据已过期，需重新核对',unresolved_geometry:'尚未关联到构造对象'};
+   return '<details class="visual-targets"><summary>按建模对象查依据</summary>'+((data.target_index||[]).map(target=>
+     '<section class="visual-note"><b>'+E((targetKinds[target.kind]||'对象')+' · '+target.label)+'</b> <small>'+E(target.id)+'</small>'+
+     (target.geometry?'<p>'+E(geometryLabels[target.geometry.status]||'构建关联待核对')+
+       (target.geometry.occurrence_ids?.length?' · 部件 '+E(target.geometry.occurrence_ids.join('、')):'')+'</p>':'')+
+     (!target.present?'<p>对象已不存在，需重新关联。</p>':'')+target.observations.map(ref=>{
+       const row=data.rows?.[ref.row_index];if(!row)return '';
+       return '<p>'+E((ref.row_index+1)+' · '+(kinds[row.kind]||'观察')+' · '+row.text)+' <small>'+E(statuses[ref.status]||'待核对')+'</small></p>'+
+         (row.source?.attachment_id?btn('lookSource','查看原图','outline','data-key="'+E(row.source.attachment_id)+'"'):'');
+     }).join('')+'</section>').join('')||'<p>当前观察尚未关联参数、特征或部件。</p>')+'</details>';
+ }
+ function summary(data){
+   if(!data)return '';
+   const rows=data.rows||[],note=statuses[data.status]||'图像观察尚待核对';
+   const uncertain=row=>['inference','unknown'].includes(row.kind),count=rows.filter(uncertain).length;
+   const render=(row,i)=>
+     '<section class="visual-note"><b>'+E((i+1)+' · '+(kinds[row.kind]||'观察'))+'</b><p>'+E(row.text)+'</p>'+
+     (row.quote?'<blockquote>'+E(row.quote)+'</blockquote>':'')+
+     '<small>'+E(statuses[row.status]||'待核对')+' · 图片版本 '+E(row.source?.source_revision??'未知')+'</small>'+
+     (row.source?.attachment_id?btn('lookSource',region(row.region)?'查看原图与区域':'查看原图','outline','data-key="'+E(row.source.attachment_id)+'"'):'')+'</section>';
+   return '<details class="visual-notes panel"><summary>图像依据 · '+rows.length+' 条'+(count?' · '+count+' 项推断或未知':'')+'</summary><p>'+E(note)+'。来源可追溯不代表尺寸或几何已验证。</p>'+
+     (count?'<section class="visual-uncertainties"><h4>推断与未知</h4><p>以下内容尚未确认，不能直接作为精确尺寸或新增结构。</p>'+rows.map((row,i)=>uncertain(row)?render(row,i):'').join('')+'</section>':'')+
+     rows.map((row,i)=>uncertain(row)?'':render(row,i)).join('')+
+     (data.rejected?.length?'<p>另有 '+data.rejected.length+' 条依据未能关联，请重新核对。</p>':'')+targets(data)+'</details>';
+ }
+ function figure(pic,file,key,data){
+   const rows=(data?.rows||[]).map((row,i)=>({row,n:i+1})).filter(({row})=>key&&row.source?.attachment_id===key&&row.source.sha256===file.sha&&region(row.region));
+   const boxes=rows.map(({row,n})=>{const [x,y,a,b]=row.region;return '<rect x="'+x*1000+'" y="'+y*1000+'" width="'+(a-x)*1000+'" height="'+(b-y)*1000+'"/><text x="'+x*1000+'" y="'+Math.max(20,y*1000-5)+'">'+n+'</text>'}).join('');
+   return '<span class="visual-figure"><img src="'+E(pic)+'" alt="'+E(file.name)+'">'+(boxes?'<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="模型报告的图像区域，尚待核对">'+boxes+'</svg>':'')+'</span>';
+ }
+ return {summary,figure,region};
+})();
 const docHub=(()=>{
  const stash=new Map(),limit=12*1024**2,ext=n=>String(n).split('.').pop().toLowerCase(),safeName=n=>n.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').slice(0,164);
  let page='model',selected=null,refView=null,token=0,importId=0,previewURL=null,prevMode='model';
@@ -219,7 +257,7 @@ const docHub=(()=>{
       const label=(key?'原件已校验 · '+o.sha.slice(0,10):'尚未提交')+' · '+cuts(ref.size)+(o.source_revision?' · 图片版本 '+o.source_revision:'')+(o.role&&o.role!=='unspecified'?' · '+(imageRoles.find(([v])=>v===o.role)?.[1]||o.role):'');
       const kind=ext(o.name);
       const actions=key?btn('pinSource','据此保留决定','outline')+btn('reuseSource','引用到输入区','primary'):btn('remove','从输入区移除','outline',ix(n));
-      let body=pic?'<div class="image-wrap">'+btn('zoomImage','<img src="'+E(pic)+'" alt="'+E(o.name)+'">','','title="点击切换原图大小"')+'</div>':
+      let body=pic?'<div class="image-wrap">'+btn('zoomImage',visualNotes.figure(pic,o,key,state.visual_evidence),'','title="点击切换原图大小"')+'</div>':
         o.kind==='step'?stepSummary(o.text):(kind==='csv'?csvView(o.text):'')+
         (['pdf','docx'].includes(kind)?'<p>以下是送给模型的正文，不含原文件的排版和插图。</p>':'')+
         (key?'<p>选中原句后，可点“据此保留决定”。</p>':'')+

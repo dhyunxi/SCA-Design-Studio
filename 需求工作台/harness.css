@@ -219,6 +219,12 @@ button.send svg{width:16px;height:16px;stroke-width:2.2}
 .image-wrap img{max-width:100%;display:block;margin:auto}
 .image-wrap .actual{width:max-content;cursor:zoom-out}
 .image-wrap .actual img{max-width:none}
+.visual-figure{position:relative;display:inline-block;max-width:100%;vertical-align:top}
+.visual-figure svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.visual-figure rect{fill:rgba(227,98,16,.06);stroke:#d05b08;stroke-width:2;vector-effect:non-scaling-stroke}
+.visual-figure text{fill:#9b3800;font-size:24px;font-weight:700;stroke:white;stroke-width:4px;paint-order:stroke}
+.visual-note{border-top:1px solid var(--line);padding:12px 0}.visual-note p{margin:7px 0}.visual-note small{display:block;margin-bottom:8px}
+.visual-note blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid #d05b08;white-space:pre-wrap}
 .sheet table{border-collapse:collapse;min-width:100%;font-size:13px;text-align:left}
 .sheet td,.sheet th{padding:8px 12px;border-bottom:1px solid var(--line);white-space:pre;vertical-align:top}
 .sheet th{background:#eef3fc;color:#405778;font-weight:550}

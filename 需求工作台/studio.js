@@ -105,6 +105,7 @@ function blocks(){
  if(d?.questions.length)err+='<div class="panel warning"><b>需要你决定</b>'+list(d.questions)+'</div>';
  const i=s.inspection;
  if(i)err+='<div class="panel"><b>诊断结果 · 设计未改动</b><p>'+E(i.request)+'</p><div class="text">'+E(i.summary)+'</div>'+list(i.questions)+'</div>';
+ if(s.visual_evidence)err+=visualNotes.summary(s.visual_evidence);
  if(trial())err+='<div class="panel"><b>仅试调</b><p>原版本保持不变。核对试调结果后，可以采用或放弃。</p></div>';
  return err
 }

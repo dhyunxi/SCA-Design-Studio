@@ -12,7 +12,8 @@ SOURCE_FIELDS=('slot','attachment_id','source_id','source_revision','sha256','ro
 GUIDE=('visual_evidence只记录本轮实际附图可追溯的观察。slot按附图顺序；region为左上原点的归一化'
        '[x0,y0,x1,y1]，范围0..1，不是CAD坐标。明确尺寸用explicit_dimension并逐字写quote；'
        '可见结构、推断、未知分别用visible_shape/inference/unknown。未知可用region=[]。'
-       'parameters/features/components只填本次方案对应ID；没有依据就填空数组，不猜隐藏结构或精确尺寸。')
+       'parameters/features/components只填本次方案对应ID；只诊断且没有设计对象时留空，不虚构ID。'
+       '没有依据就填空数组，不猜隐藏结构或精确尺寸。')
 
 
 def source_key(row):
@@ -85,7 +86,59 @@ def view(bundle,design,manifest=None,model_id=None):
     result['status']=(binding_problem or ('stale_source' if 'stale_source' in statuses else 'stale_model' if stale_model else
                       'unresolved_target' if 'unresolved_target' in statuses else 'incomplete' if result['rejected'] else
                       'linked_unverified' if result['rows'] else 'missing_observations'))
+    # Build a read-only reverse lookup. A target link records the model's claim;
+    # neither a matching ID nor a current parameter value verifies that claim.
+    targets={k:{r['id']:r for r in design.get(k,[])} for k in ('parameters','features','components')}
+    index={}
+    for position,row in enumerate(result['rows']):
+        for kind,ids in row['targets'].items():
+            for target_id in ids:
+                key=(kind,target_id)
+                if key not in index:
+                    target=targets[kind].get(target_id)
+                    index[key]=dict(kind=kind,id=target_id,label=(target or {}).get('label') or target_id,
+                                    present=target is not None,observations=[])
+                index[key]['observations'].append(dict(row_index=position,id=row['id'],
+                                                       request_id=row['request_id'],status=row['status']))
+    result['target_index']=list(index.values())
+    result['review_summary']=dict(
+        counts={kind:sum(row['kind']==kind for row in result['rows']) for kind in KINDS},
+        uncertain_rows=[i for i,row in enumerate(result['rows']) if row['kind'] in ('inference','unknown')],
+        interpretation='unverified')
     result['interpretation']='unverified'
+    return result
+
+
+def realization(observations,snapshot,artifact=None):
+    """Map claimed target IDs to construction dependencies, never to exact faces.
+
+    artifact must be the current entry's model_state.artifact projection, not
+    last_successful from an older design. This is metadata, not file validation.
+    """
+    result=deepcopy(observations)
+    current=(artifact and artifact['revision']==snapshot.get('revision')
+             and result.get('model_revision')==snapshot.get('revision')
+             and result.get('model_id')==snapshot.get('model_id') and not snapshot.get('issues'))
+    reference=(dict(model_id=snapshot['model_id'],revision=snapshot['revision'],build=artifact['build'],
+                    step_sha256=artifact['step_sha256'],source_sha256=artifact['source_sha256']) if current else None)
+    result['build_reference']=reference
+    definitions=snapshot.get('definitions',[]);occurrences=snapshot.get('occurrences',[])
+    for target in result.get('target_index',[]):
+        kind,key=target['kind'],target['id']
+        if kind=='components':
+            placed=[row for row in occurrences if row['occurrence_id']==key]
+            chosen=[row for row in definitions if row['definition_id'] in {p['definition_id'] for p in placed}]
+        else:
+            chosen=[row for row in definitions if key in (row['feature_ids'] if kind=='features' else
+                    row.get('geometry_inputs',[])+row.get('construction_inputs',[]))]
+            placed=[row for row in occurrences if row['definition_id'] in {d['definition_id'] for d in chosen}]
+        stale=(result.get('model_id')!=snapshot.get('model_id') or result.get('model_revision')!=snapshot.get('revision')
+               or any(ref['status']!='linked_unverified' for ref in target['observations']))
+        status=('stale_evidence' if stale else 'unresolved_geometry' if not chosen or snapshot.get('issues') else
+                'recorded_build' if reference else 'not_built')
+        target['geometry']=dict(status=status,definition_ids=[r['definition_id'] for r in chosen],
+                                occurrence_ids=[r['occurrence_id'] for r in placed],
+                                interpretation='unverified',scope='construction_dependency_not_face_identity')
     return result
 
 

@@ -32,6 +32,58 @@ def bundle():
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_uncertainty_summary_preserves_claims_and_never_confirms_parameter(self):
+        claims=[row(),dict(row(),id='estimated',kind='inference',text='厚度仅为估计',quote=''),
+                dict(row(),id='hidden',kind='unknown',text='内部结构未知',region=[],quote='')]
+        d=design();snap=evidence.capture(claims,receipt())
+        packed=evidence.assemble([dict(visual_evidence=snap)],d)
+        before=deepcopy(packed);original=deepcopy(d);result=evidence.view(packed,d)
+        self.assertEqual(result['review_summary']['counts'],dict(explicit_dimension=1,visible_shape=0,inference=1,unknown=1))
+        self.assertEqual(result['review_summary']['uncertain_rows'],[1,2])
+        self.assertEqual(result['review_summary']['interpretation'],'unverified')
+        self.assertEqual([result['rows'][i]['kind'] for i in (1,2)],['inference','unknown'])
+        self.assertEqual(result['rows'][2]['region'],[])
+        self.assertEqual(packed,before);self.assertEqual(d,original)
+
+    def test_stale_uncertainties_remain_visible_with_original_status(self):
+        snap=evidence.capture([dict(row(),kind='unknown',region=[],quote='')],receipt())
+        d=design();packed=evidence.assemble([dict(visual_evidence=snap)],d)
+        result=evidence.view(packed,d,dict(images=[]))
+        self.assertEqual(result['review_summary']['uncertain_rows'],[0])
+        self.assertEqual(result['rows'][0]['status'],'stale_source')
+        empty=evidence.assemble([dict(visual_evidence=evidence.capture([],receipt()))],d)
+        self.assertEqual(evidence.view(empty,d)['review_summary']['uncertain_rows'],[])
+
+    def test_reverse_lookup_preserves_request_and_image_for_repeated_observation_ids(self):
+        first=evidence.capture([row()],receipt())
+        second=evidence.capture([dict(row(),slot=2)],dict(id='request-2',images=[source(2)]))
+        d=design();d['parameters'][0]['label']='孔径'
+        packed=evidence.assemble([dict(visual_evidence=first),dict(visual_evidence=second)],d,
+                                 dict(images=[source(),source(2)]))
+        before=deepcopy(packed);result=evidence.view(packed,d)
+        target=next(t for t in result['target_index'] if t['kind']=='parameters')
+        self.assertEqual(target['label'],'孔径');self.assertTrue(target['present'])
+        refs=target['observations']
+        self.assertEqual([r['request_id'] for r in refs],['request-1','request-2'])
+        self.assertEqual([result['rows'][r['row_index']]['source']['slot'] for r in refs],[1,2])
+        self.assertEqual(packed,before)
+
+    def test_reverse_lookup_keeps_missing_targets_and_stale_claims_unverified(self):
+        d=design();snap=evidence.capture([dict(row(),features=['missing'])],receipt())
+        packed=evidence.assemble([dict(visual_evidence=snap)],d)
+        missing=next(t for t in evidence.view(packed,d)['target_index'] if t['kind']=='features')
+        self.assertFalse(missing['present'])
+        self.assertEqual(missing['observations'][0]['status'],'unresolved_target')
+        d['parameters'][0]['value']=8
+        stale=evidence.view(packed,d)
+        self.assertEqual(stale['target_index'][0]['observations'][0]['status'],'stale_model')
+        self.assertEqual(stale['interpretation'],'unverified')
+
+    def test_diagnosis_without_targets_has_no_invented_object_links(self):
+        claim=dict(row(),parameters=[],features=[],components=[])
+        packed=evidence.assemble([dict(visual_evidence=evidence.capture([claim],receipt()))],{})
+        self.assertEqual(evidence.view(packed,{})['target_index'],[])
+
     def test_region_links_to_actual_receipt_not_model_supplied_source(self):
         claim=row();claim['source_id']='invented'
         result=evidence.capture([claim],receipt())['rows'][0]

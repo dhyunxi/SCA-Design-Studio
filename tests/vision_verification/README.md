@@ -1,5 +1,43 @@
 # 视觉能力测试
 
+## V2单张工程图观察（WIN-025，区域复核未通过）
+
+`v2_drawing_case.json`独立固定单图观察任务和review_only期望，沿用plate-a.png原始摘要。该任务只提取结构、标注和未知，不进行VIS-02的建模；原VIS协议不修改。`run_v2_drawing_real.py --settings-home <已授权加密配置目录> --out <新目录>`只有用户明确授权时运行，真实发送上限1，格式重试或工具后续请求不能再消耗额外调用。
+
+workflow现在把诊断观察保存到inspection.visual_evidence，并在public只读投影，支持无设计/无turns的诊断。依据面板显示类别、标注原文和来源版本；查看原图时以独立SVG叠加模型区域，原图字节保持，未知/非法区域不绘制，SHA不符不显示旧框。前端没有新增确认步骤或自动把图像值写成硬条件。
+
+调用前204项Python及3项Node前端测试、JS语法和两套原协议校验通过。本次新增5项Python（诊断投影2、单图协议3）和3项前端测试；完整Python由Windows85、M1/M2/V1/V2共92、视觉协议/入口22、建模比较器5构成。前端测试验证渲染、转义和错误来源/区域，不等于浏览器交互通过。
+
+用户授权后，deepseek-flash发送1次、HTTP200、格式重试0，返回30条来源关联观察：20条明确标注、7条可见结构、3条未知。板体120×80×12、4×D6通孔、孔心X=20/100和Y=15/65、槽50×20/中心60,40/深5/留底7等内容对应原图；无CAD对象，所以targets为空，没有生成设计或模型。
+
+区域独立复核发现ev_overall_height和ev_section_thickness只框了尺寸线，未完整包含“80”“12”的文字。“80”数字原图深色像素框约[46,546,74,564]、模型框[72,224,180,896]；“12”约[53,1244,79,1262]、模型框[72,1184,162,1344]。只读像素审计的覆盖率约10%/36%，用于说明明显缺口，不是事后新增通过阈值。模型框未手工扩大，图片未修改。
+
+已按遇错停止要求停止，不额外请求、不修改模型返回区域、不继续浏览器或其他用例。review/comparison.json为11项内容/传输通过、1项区域失败、1项不确定性完整审阅pending；V2整体未通过。证据dist/vision-v2-drawing-20261231，region-review.html以未改原图、橙色模型框和绿色文字像素框展示缺口，原始requests/public-state及模型观察完整保留。原配置摘要保持，明文密钥扫描通过；未读取.key、未操作已有设计。当前代码改动仍需后续完成真实验收，不能以离线通过替代区域质量结论。
+
+## V2/V3构造关联首版（WIN-028，遇错停止）
+
+visual_evidence.realization尝试将已有关联映射到model_state的定义与实例，并用当前条目的artifact绑定构建/STEP/源码摘要。它是构造依赖元数据，不代表精确面身份、重新核验文件或图文几何通过；旧成功构建不得冒充未构建的新设计。workflow.public和files.js已接入首版，尚未完成验收。
+
+新增Windows回归6项、前端回归1项。首次UTF-8执行Windows视觉专项10项，9项通过、共享特征重复实例1项失败：期望left/right，实际occurrence_ids为空。原因尚未区分为映射逻辑或夹具装配有效性；按遇错停止约定未排查修复、未重跑、未继续前端/全量或实际CAD。dist/vision-v2-v3-20261231/execution-report.json记录失败；本轮真实调用0、凭据读取0、已有设计修改0。下方WIN-027通过数为历史结果，不能替代此次新增代码的验收。
+
+## V2离线推进（WIN-027，UTF-8回归通过）
+
+用户授权以UTF-8重跑后，原M1/M2的50项测试全部通过，未修改测试；后续V1/V2共47、Windows85、视觉协议/入口22、生产比较器5共209项Python、7项前端及files.js/studio.js语法通过。统一使用PYTHONUTF8=1与python -X utf8，避免Windows默认GBK读取UTF-8夹具。
+
+新增review_summary保留四类观察统计及推断/未知的原行位置；界面将推断与未知集中展示，对象反查仍显示观察类别与旧模型/旧图状态，不新增确认步骤，不写入确认尺寸。新增2项Python、2项前端回归，覆盖同一参数的明确/推断/未知并存、只读、不定位区域、旧来源和界面顺序/类别。
+
+只读复用dist/vision-v2-drawing-20261231的30条观察，3条unknown未补造精确数值或结构；但关于隐藏结构和孔口细节的保守措辞不能覆盖原图SHARP EDGES / NO EXTRA FEATURES。不确定性审阅仅覆盖已有单图诊断回包，不代表未知量驱动澄清或真实CAD通过。原始public/requests及失败报告摘要保持；未发真实请求、未读取凭据、未操作已有设计。
+
+新证据在dist/vision-v2-offline-20261231：execution-report.json、uncertainty-review.json、只读visual-evidence-projection.json及preview.html。HTML使用现有前端函数与未改原PNG，提供展开的观察/未知列表和原始模型框；它是离线展示预览，不替代浏览器实测。WIN-025区域问题继续暂缓，历史报告不改为通过，V2仍待真实CAD映射、界面和EXE验证。
+
+## V2继续开发（WIN-026，区域问题暂缓）
+
+用户已明确暂时忽略区域定位偏差，继续开发。此决定只解除开发阻塞，不把region_support改为通过；WIN-025原始模型框、comparison和execution-report均保留。原提示未明确要求框包含完整数字文字，不能仅凭文字覆盖复核判定模型能力不足。
+
+新增按参数、特征、部件反查依据的只读target_index及界面入口。观察通过行位置和request_id定位，跨请求重名ID不混淆；旧模型/旧图/缺失对象保留失效状态；无设计的诊断不生成对象关联，不提升为确认尺寸。新增3项Python及2项前端回归，当前V2专项20、Windows85、前端5项通过。
+
+扩大到M1/M2回归时共50项，48项通过、2项因默认GBK读取UTF-8 JSON发生UnicodeDecodeError。本次命令漏设UTF-8模式，随后停止，未修改测试或重跑；其余协议/比较器未继续执行。新记录为dist/vision-v2-followup-20261231/execution-report.json，真实调用0、未读取凭据、未操作已有设计。不确定性完整审阅、浏览器/EXE和真实CAD对象关联仍待验证。
+
 ## VIS-01当前结果（WIN-024，通过）
 
 验收脚本已改为从实际V1请求回执读取来源和输入版本，不依赖诊断模式的turns。`--reuse <已有阶段目录>`把旧记录复制到新的--out补齐产物，不导入或执行模型请求路径；`--stage b --baseline <已通过A目录>`在发送前核对A通过及配置一致。新调用开始前即保存非敏感配置，便于失败后恢复。原首轮A的非敏感配置依据未改写的原加密配置（文件修改时间早于原运行）补记，并与真实回执的模型/格式/推理档位核对，来源明确记录在恢复报告中。
@@ -50,7 +88,7 @@ python3 -B tests/vision_verification/verification.py init VIS-02 a --out /tmp/sc
 python3 -B tests/vision_verification/verification.py evaluate /tmp/sca-vision-VIS02-a/review/measurements.json
 ```
 
-Windows将 `python3` 换为实际Python解释器，并选择独立目录。`init` 不覆盖已有目录；最后一条在未填写测量和证据时应返回非零，不能视为通过。
+Windows将 `python3` 换为实际Python解释器并加 `-X utf8`，设置 `SCA_TEAM_BATCH=1`，选择独立目录。`init` 不覆盖已有目录；最后一条在未填写测量和证据时应返回非零，不能视为通过。
 
 运行目录的 `input/` 包含当前提示、图片及slot/角色清单；VIS-09/invalid还提供固定GIF和损坏PNG，须分别执行。给模型的资料仅为这些图片与提示，不能上传协议、绘图源码、`review/` 或验收答案。`review/run-plan.json` 提供操作者的前置状态及引用操作；VIS-07恢复旧图时应选择旧附件，不是上传input里的副本冒充历史重用。真实应用数据目录与该评审目录分开。
 

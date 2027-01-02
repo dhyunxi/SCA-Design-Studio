@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "V2-DRAW-01",
+  "scope": "Single engineering drawing observation and traceable regions; no CAD generation",
+  "input": {
+    "text": "请仅根据这张工程图提取可见结构和明确标注的尺寸，区分推断与未知，并给出对应图像区域依据。不要建模，不要补造图中没有标注的尺寸或隐藏结构。",
+    "images": [{"path":"fixtures/plate-a.png","sha256":"6c9a665e8daada11d6cc74c46231a697d87af7156bf95c56d12893595edeb556","role":"drawing","upload_name":"reference.png"}]
+  },
+  "review_only": {
+    "units":"mm",
+    "plate_size":[120,80,12],
+    "holes":{"count":4,"diameter":6,"through":true},
+    "hole_centers":{"x":[20,100],"y":[15,65],"all_combinations":true},
+    "pocket":{"length_x":50,"width_y":20,"center":[60,40],"depth":5,"floor":7,"opening":"+Z"},
+    "section":"A-A at Y=40, looking +Y; does not cross hole rows",
+    "origin":"Top view X right/Y up; bottom Z=0/top Z=12",
+    "edge_policy":"One solid, sharp edges, no extra features"
+  },
+  "checks":["input.current_bytes","input.actual_response","input.provenance","units","plate_size","holes","hole_centers","pocket","section","origin","edge_policy","region_support","uncertainty_policy"]
+}

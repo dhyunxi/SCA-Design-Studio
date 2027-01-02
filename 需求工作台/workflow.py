@@ -256,8 +256,12 @@ class Project:
         s['model_state']=model_state.project(self.s)
         s['model_reference']=model_state.reference(self.s)
         candidate=current(s)
-        if candidate and (candidate.get('trace') or {}).get('visual_evidence'):
-            s['visual_evidence']=visual_evidence.view(candidate['trace']['visual_evidence'],candidate['design'],visual_evidence.latest_manifest(self.s),self.s['id'])
+        inspected=(s.get('inspection') or {}).get('visual_evidence')
+        bundle=inspected or ((candidate or {}).get('trace') or {}).get('visual_evidence')
+        if bundle:
+            manifest={'images':bundle['images']} if inspected else visual_evidence.latest_manifest(self.s)
+            observations=visual_evidence.view(bundle,(candidate or {}).get('design',{}),manifest,self.s['id'])
+            s['visual_evidence']=visual_evidence.realization(observations,s['model_state'],model_state.artifact(candidate))
         if self.s.get('workpoint') and s['stage']=='failed':s['can_resume']=True
         if self.amend_input and s['stage']=='modeling':s['can_amend']=True
         s['previews']=previews.listing(self.s)
@@ -886,8 +890,11 @@ class Project:
                 intent=d.pop('intent','revise')
                 demand(intent in ('diagnose','compare','revise'),'无法识别提案的修改权限。')
                 if mode=='diagnose' or (intent=='diagnose' and goal not in outcome.SHAPES):
-                    return dict(stage=resume,inspection=dict(request=request,summary=d['summary'],questions=d['questions'],clarifications=d.get('clarifications',[]),ask_id=turn['id'] if d['questions'] else None,
-                                 build=measured['build'] if measured else ''),calls=calls,turns=old_turns,error=resume_error,issue=resume_issue)
+                    inspection=dict(request=request,summary=d['summary'],questions=d['questions'],clarifications=d.get('clarifications',[]),
+                                    ask_id=turn['id'] if d['questions'] else None,build=measured['build'] if measured else '')
+                    observed=visual_evidence.assemble(calls[visual_call_start:],(a or {}).get('design',{}),context.get('visual_input'),s['id'])
+                    if observed:inspection['visual_evidence']=observed
+                    return dict(stage=resume,inspection=inspection,calls=calls,turns=old_turns,error=resume_error,issue=resume_issue)
                 turn_mode='compare' if (mode=='compare' or intent=='compare' or
                       (context.get('on_canvas') or {}).get('changes')) else 'revise'
                 frame=decision_flow.resolve(d,dict(context,mode=turn_mode),turn)
